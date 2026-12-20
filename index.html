@@ -26,7 +26,7 @@ let renderer,scene,camera,cameraLook=new THREE.Vector3(),car,carBody,petCompanio
 const palette={red:0xd85e48,blue:0x5b9fc0,green:0x71985d,yellow:0xe6b64e};
 const worldNames={meadow:'🌼 Цветочная долина',lake:'🌊 Тихое озеро',village:'🏡 Уютная деревня',mountain:'⛰️ Горные дороги',seaside:'⛵ Морской берег',autumn:'🍂 Осенний парк'};
 const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness});
-const mats={grass:mat(0x78a95b),road:mat(0xa69b8a),edge:mat(0xe8d9b9),bark:mat(0x947052),leaf:[mat(0x527b48),mat(0x668d54),mat(0x78995c)],roof:[mat(0xd58b75),mat(0xa77b70),mat(0xd4ad79)],wall:[mat(0xf0dfc1),mat(0xe8cdb5),mat(0xf6ebd5)]};
+const mats={grass:mat(0x709b50),road:mat(0xa69b8a),edge:mat(0xe8d9b9),bark:mat(0x947052),leaf:[mat(0x527b48),mat(0x668d54),mat(0x78995c)],roof:[mat(0xd58b75),mat(0xa77b70),mat(0xd4ad79)],wall:[mat(0xf0dfc1),mat(0xe8cdb5),mat(0xf6ebd5)]};
 function init(){
  try{renderer=new THREE.WebGLRenderer({canvas:$('world'),antialias:true});}catch(e){$('tip').textContent='К сожалению, браузер не поддерживает 3D-графику. Попробуйте открыть игру в другом браузере.';return}
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.78;
@@ -38,7 +38,7 @@ function init(){
 function clearWorld(){for(const o of [...trees,...flowers,...landmarks,...souvenirs]){scene.remove(o);dispose(o)}trees=[];flowers=[];landmarks=[];souvenirs=[];const old=scene.getObjectByName('terrain');if(old){scene.remove(old);dispose(old)}const roads=scene.getObjectByName('roads');if(roads){scene.remove(roads);dispose(roads)}}
 function dispose(o){o.traverse?.(n=>{n.geometry?.dispose();if(n.material){if(Array.isArray(n.material))n.material.forEach(m=>m.dispose());else n.material.dispose()}})}
 function addBox(parent,x,y,z,sx,sy,sz,material){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
-function addTree(x,z,scale=1){const g=new THREE.Group();g.position.set(x,0,z);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25*scale,.38*scale,2.15*scale,9),mats.bark);trunk.position.y=1.08*scale;trunk.castShadow=true;g.add(trunk);for(let i=0;i<5;i++){const crown=new THREE.Mesh(new THREE.SphereGeometry((.82+(i%2)*.12)*scale,12,10),mats.leaf[(i+Math.floor(x+z))%3]);const a=i*Math.PI*2/5;crown.position.set(Math.cos(a)*.52*scale,(2.35+(i%3)*.22)*scale,Math.sin(a)*.52*scale);crown.scale.y=.9;crown.castShadow=true;g.add(crown)}const top=new THREE.Mesh(new THREE.SphereGeometry(.85*scale,12,10),mats.leaf[(Math.floor(x-z)+1)%3]);top.position.y=3.05*scale;top.castShadow=true;g.add(top);scene.add(g);trees.push(g)}
+function addTree(x,z,scale=1){const g=new THREE.Group();g.position.set(x,0,z);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25*scale,.38*scale,2.15*scale,9),mats.bark);trunk.position.y=1.08*scale;trunk.castShadow=true;g.add(trunk);for(let i=0;i<5;i++){const crown=new THREE.Mesh(new THREE.SphereGeometry((.82+(i%2)*.12)*scale,12,10),mats.leaf[((i+Math.floor(x+z))%3+3)%3]);const a=i*Math.PI*2/5;crown.position.set(Math.cos(a)*.52*scale,(2.35+(i%3)*.22)*scale,Math.sin(a)*.52*scale);crown.scale.y=.9;crown.castShadow=true;g.add(crown)}const top=new THREE.Mesh(new THREE.SphereGeometry(.85*scale,12,10),mats.leaf[(Math.floor(x-z)+1)%3]);top.position.y=3.05*scale;top.castShadow=true;g.add(top);scene.add(g);trees.push(g)}
 function addFlower(x,z){const g=new THREE.Group();g.position.set(x,0,z);const stem=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,.55,5),mat(0x477b43));stem.position.y=.28;g.add(stem);const colors=[0xfff0cf,0xe99eaa,0xf2d15d,0xc3a8df,0xe68c65];const c=mat(colors[Math.floor(Math.abs(Math.sin(x*17+z*3))*colors.length)]);for(let i=0;i<5;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.12,7,6),c);const a=i*Math.PI*2/5;p.position.set(Math.cos(a)*.13,.62,Math.sin(a)*.13);p.scale.set(1,.55,1);g.add(p)}const center=new THREE.Mesh(new THREE.SphereGeometry(.09,8,7),mat(0xe8b84f));center.position.y=.64;g.add(center);scene.add(g);flowers.push(g)}
 function makeRoad(points,width=8){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],.035,p[1])));const verts=[],indices=[],normals=[],uv=[];const seg=120;for(let i=0;i<=seg;i++){const t=i/seg,p=curve.getPoint(t),tan=curve.getTangent(t),side=new THREE.Vector3(-tan.z,0,tan.x).normalize();for(let j=0;j<2;j++){const v=p.clone().addScaledVector(side,(j?1:-1)*width/2);verts.push(v.x,v.y,v.z);normals.push(0,1,0);uv.push(j,t*20)}}for(let i=0;i<seg;i++){let a=i*2;indices.push(a,a+1,a+2,a+1,a+3,a+2)}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(indices);const mesh=new THREE.Mesh(geo,mats.road);mesh.receiveShadow=true;roadsGroup.add(mesh);const line=new THREE.Mesh(new THREE.BoxGeometry(.16,.035,1),mat(0xf2e5c7));for(let i=0;i<18;i++){const p=curve.getPoint(i/18);const d=new THREE.Mesh(new THREE.BoxGeometry(.14,.035,1.6),mat(0xf2e5c7));d.position.set(p.x,.07,p.z);d.rotation.y=Math.atan2(curve.getTangent(i/80).x,curve.getTangent(i/80).z);roadsGroup.add(d)}}
 let roadsGroup,infiniteRoads;
@@ -123,14 +123,14 @@ function makePet(x,z,index){
  g.userData.petName=names[index];g.userData.legs=legs;g.userData.head=head;g.userData.body=body;g.userData.ears=ears;g.userData.tail=tail;g.userData.vy=0;g.userData.stumbleIn=6+index*.7;g.userData.fallState=0;g.userData.groundTime=0;g.userData.phase=0;g.userData.twitchSeed=index*1.7;return g;
 }
 function makeLushGrass(){
- const bladeGeo=new THREE.ConeGeometry(.075,.52,4),bladeMat=mat(0x4e9a43);
+ const bladeGeo=new THREE.ConeGeometry(.075,.52,4),bladeMat=mat(0x477f35);
  const field=new THREE.InstancedMesh(bladeGeo,bladeMat,8500),dummy=new THREE.Object3D();
  const bladeMats=[bladeMat,mat(0x68a94f),mat(0x3f873e),mat(0x82b95d)];
  for(let i=0;i<8500;i++){
   const x=(Math.random()-.5)*900,z=(Math.random()-.5)*900;
   if(Math.abs(x)<11)x+=18;if(Math.abs(z)<11)z+=18;
   dummy.position.set(x,.16+Math.random()*.08,z);dummy.rotation.set((Math.random()-.5)*.16,Math.random()*Math.PI,(Math.random()-.5)*.16);
-  const s=.45+Math.random()*1.25;dummy.scale.set(.65*s,s,.65*s);dummy.updateMatrix();field.setMatrixAt(i,dummy.matrix);field.setColorAt(i,new THREE.Color([0x4e9a43,0x68a94f,0x3f873e,0x82b95d][i%4]));
+  const s=.45+Math.random()*1.25;dummy.scale.set(.65*s,s,.65*s);dummy.updateMatrix();field.setMatrixAt(i,dummy.matrix);field.setColorAt(i,new THREE.Color([0x477f35,0x5c9140,0x39752f,0x78a64b][i%4]));
  }
  field.instanceMatrix.needsUpdate=true;scene.add(field);landmarks.push(field);
 }
@@ -152,7 +152,7 @@ function makeEnhancedScenery(){
 }
 
 function makeDock(x,z,rotation=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rotation;const wood=mat(0x9b754f);for(let i=-2;i<=2;i++){const plank=new THREE.Mesh(new THREE.BoxGeometry(2.2,.22,12),wood);plank.position.set(i*2.15,.45,0);g.add(plank)}for(let side of [-1,1])for(let i=-2;i<=2;i++){const post=new THREE.Mesh(new THREE.CylinderGeometry(.16,.2,1.5,8),wood);post.position.set(side*4.5,.7,i*2.4);g.add(post)}scene.add(g);landmarks.push(g)}
-function makeWorld(type){clearWorld();world=type;scene.background.set(type==='lake'||type==='seaside'?0xa8c2c0:type==='village'||type==='autumn'?0xc8bca7:type==='mountain'?0xb4c4ca:0xe5f0e5);scene.fog.color.copy(scene.background);const ground=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),mats.grass);ground.rotation.x=-Math.PI/2;ground.name='terrain';ground.receiveShadow=false;scene.add(ground);makeLushGrass();
+function makeWorld(type){clearWorld();world=type;scene.background.set(type==='lake'||type==='seaside'?0xcbd9d1:type==='village'||type==='autumn'?0xd8cbb5:type==='mountain'?0xcbd4d1:0xe8edda);scene.fog.color.copy(scene.background);const ground=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),mats.grass);ground.rotation.x=-Math.PI/2;ground.name='terrain';ground.receiveShadow=false;scene.add(ground);makeLushGrass();
  roadsGroup=new THREE.Group();roadsGroup.name='roads';scene.add(roadsGroup);
  makeRoad([[-95,12],[-65,-18],[-28,-24],[0,0],[24,28],[58,34],[95,5],[120,-28]],9);
  makeRoad([[-8,2],[-28,25],[-48,55],[-30,88],[0,110],[36,92],[50,60]],7);
@@ -162,7 +162,7 @@ function makeWorld(type){clearWorld();world=type;scene.background.set(type==='la
  makeRoad([[-300,0],[-250,30],[-190,15],[-145,-25],[-90,-65],[-25,-80],[45,-65],[105,-20],[165,0],[250,-10],[310,-55]],7);
  makeRoad([[0,-300],[35,-240],[15,-170],[-25,-110],[-10,-40],[35,25],[65,100],[30,175],[55,250],[10,310]],7);
  makeRoad([[-330,270],[-260,220],[-210,160],[-145,125],[-80,150],[-10,190],[65,170],[135,125],[205,135],[280,190],[340,250]],7);
- if(type==='lake'||type==='seaside'){const water=new THREE.Mesh(new THREE.CircleGeometry(28,64),mat(0x79b9c5,.3));water.rotation.x=-Math.PI/2;water.position.set(type==='seaside'?125:65,.04,type==='seaside'?-105:-75);if(type==='seaside')water.scale.set(2.7,1.8,1);scene.add(water);landmarks.push(water);for(let i=0;i<12;i++)addTree(40+i*5,-42-i%3*8,1.1);makeDock(type==='seaside'?125:65,type==='seaside'?-72:-42,.1)}
+ if(type==='lake'||type==='seaside'){const water=new THREE.Mesh(new THREE.CircleGeometry(28,64),mat(0x789f9b,.3));water.rotation.x=-Math.PI/2;water.position.set(type==='seaside'?125:65,.04,type==='seaside'?-105:-75);if(type==='seaside')water.scale.set(2.7,1.8,1);scene.add(water);landmarks.push(water);for(let i=0;i<12;i++)addTree(40+i*5,-42-i%3*8,1.1);makeDock(type==='seaside'?125:65,type==='seaside'?-72:-42,.1)}
  if(type==='village'||type==='autumn'){for(let i=0;i<15;i++)house(-65+(i%5)*17,45+Math.floor(i/5)*17,.72+((i%2)*.12))}
  if(type==='meadow'||type==='autumn'){for(let i=0;i<65;i++){let x=(Math.random()-.5)*1080,z=(Math.random()-.5)*1080;if(Math.abs(x)<13&&Math.abs(z)<18)continue;addFlower(x,z)}}
  for(let i=0;i<85;i++){let x=(Math.random()-.5)*1080,z=(Math.random()-.5)*1080;if(Math.abs(x)<13&&Math.abs(z)<18)continue;if((type==='lake'||type==='seaside')&&Math.hypot(x-(type==='seaside'?125:65),z+(type==='seaside'?105:75))<55)continue;addTree(x,z,.65+Math.random()*.75)}

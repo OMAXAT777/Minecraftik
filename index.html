@@ -218,22 +218,47 @@ function makeCat(){
  cat=g;
 }
 function makeInteriorHint(){
- const rug=box(scene,-5,.015,-8,3.8,.04,2.8,mat(0xb96e62));rug.position.y=.02;
- const table=box(scene,-5,1.05,-7.2,1.7,.16,1.1,M.wood);for(const x of [-.7,.7])for(const z of [-.4,.4])box(scene,-5+x,.52,-7.2+z,.12,1,.12,M.wood);sphere(scene,-5,1.23,-7.2,.16,mat(0xd9a85d));
- // Separate indoor location, far from the garden so it loads as its own place.
  const room=new THREE.Group();room.position.set(100,0,0);scene.add(room);
+ const woodMat=M.wood;
  box(room,0,-.18,0,12,.35,12,mat(0x9b7858));
- box(room,0,2.1,-6,12,4.2,.3,M.wall);box(room,-6,2.1,0,.3,4.2,12,M.wall);box(room,6,2.1,0,.3,4.2,12,M.wall);
- box(room,-3,2.1,6,.3,4.2,12,M.wall);box(room,3,2.1,6,.3,4.2,12,M.wall);
- box(room,0,4.25,0,12,.25,12,mat(0xe9d9b8));
- box(room,0,.025,0,8,.04,8,mat(0xb96e62));
- // Cozy living room furniture.
- box(room,-2,.55,-2,2.2,.9,.9,mat(0x78947a));box(room,-2,1.05,-2.35,2.2,.25,.18,mat(0x78947a));
- box(room,2,.75,-2,1.8,.12,1.2,M.wood);for(const x of [1.3,2.7])for(const z of [-2.4,-1.6])box(room,x,.35,z,.12,.7,.12,M.wood);
- sphere(room,2,1,-2,.13,mat(0xd9a85d));
- box(room,-2,.45,2,1.1,.8,.8,M.wood);box(room,-2,1,2,.8,.3,.55,mat(0xf1dfbd));
- for(const x of [-4,4]){box(room,x,2.1,-5.78,1.5,1.3,.08,M.wood);box(room,x,2.1,-5.7,1.25,1.05,.05,M.glass);}
- box(room,0,1.3,5.78,1.5,2.5,.12,M.wood);
+ box(room,0,2.1,-6,12,.3,4.2,M.wall);
+ box(room,-6,2.1,0,.3,12,4.2,M.wall);box(room,6,2.1,0,.3,12,4.2,M.wall);
+ box(room,-3.65,2.1,6,4.7,.3,4.2,M.wall);box(room,3.65,2.1,6,4.7,.3,4.2,M.wall);
+ // Открытый потолок позволяет видеть всю обстановку сверху.
+ for(const x of [-4.6,4.6]){
+  box(room,x,2.45,-5.78,1.65,1.35,.08,woodMat);box(room,x,2.45,-5.72,1.42,1.12,.035,M.glass);
+  box(room,x,2.45,-5.68,.06,1.2,.06,woodMat);box(room,x,2.45,-5.66,1.5,.06,.06,woodMat);
+ }
+ // Гостиная.
+ box(room,-2,.025,-1.1,4.5,.05,3.6,mat(0xb96e62));
+ box(room,-2,.58,-2.2,2.6,.9,1,mat(0x78947a));box(room,-2,1.08,-2.62,2.6,.22,.18,mat(0x78947a));
+ for(const x of [-2.9,-1.1])box(room,x,.95,-1.67,.16,.48,.18,mat(0x78947a));
+ box(room,-2,.62,.65,1.65,.12,1.05,woodMat);
+ for(const x of [-2.65,-1.35])for(const z of [.25,1.05])box(room,x,.32,z,.12,.6,.12,woodMat);
+ sphere(room,-2,.82,.65,.13,mat(0xd9a85d));
+ // Книжный шкаф.
+ box(room,-5.45,1.25,1.8,.65,2.5,1.7,woodMat);
+ for(const y of [.65,1.35,2.05])box(room,-5.08,y,1.8,.12,.07,1.55,mat(0xead8b8));
+ for(let i=0;i<6;i++)box(room,-5.12,.9+i%3*.7,1.25+Math.floor(i/3)*.65,.18,.42,.12,mat([0x78947a,0xc58a50,0x8298b8,0xb96e62,0xd5b66d,0x8caa78][i]));
+ // Кухня и шкафчики.
+ box(room,3.9,.78,-3.7,3.2,.18,1.05,mat(0xe4d2b2));box(room,3.9,.38,-3.7,3,.72,.88,woodMat);
+ for(const x of [2.55,3.9,5.25])box(room,x,1.35,-4.55,1.15,1.05,.22,mat(0xe8dfc9));
+ box(room,3.35,.91,-3.65,.85,.035,.55,mat(0x9ab8bd));
+ // Обеденный стол и стулья.
+ box(room,3.65,.82,-.5,1.8,.14,1.25,woodMat);
+ for(const x of [2.95,4.35])for(const z of [-1.05,.05])box(room,x,.4,z,.12,.8,.12,woodMat);
+ sphere(room,3.65,.98,-.5,.14,mat(0xd9a85d));
+ // Спальня в дальней части.
+ box(room,-3.6,.7,-3.65,4.3,1.35,.18,mat(0xd8c4a4));
+ box(room,-4.1,.48,-4.65,2.7,.45,1.7,mat(0x7894a0));box(room,-4.1,.78,-4.85,2.75,.2,1.25,mat(0xf0dfc7));
+ box(room,-4.1,1.08,-5.05,1.15,.22,.75,mat(0xe7d8c0));
+ // Входная дверь.
+ box(room,0,1.35,5.82,1.5,2.6,.12,woodMat);box(room,0,1.35,5.73,1.15,2.25,.04,mat(0x9a684b));
+ sphere(room,.48,1.3,5.68,.055,mat(0xe5c36b));box(room,0,2.85,5.75,1.8,.12,.2,mat(0x75463d));
+ // Комнатное растение.
+ const plant=new THREE.Group();plant.position.set(5,0,2.6);room.add(plant);
+ const pot=new THREE.Mesh(new THREE.CylinderGeometry(.28,.2,.48,12),mat(0xb96e62));pot.position.y=.24;plant.add(pot);
+ for(let i=0;i<5;i++){const leaf=sphere(plant,Math.cos(i*1.25)*.22,.85+Math.sin(i)*.12,Math.sin(i*1.25)*.22,.25,M.leaf,.65,1.7,.65);leaf.rotation.z=Math.cos(i*1.25)*.35;}
 }
 function setup(){
  renderer=new THREE.WebGLRenderer({canvas:$('world'),antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;

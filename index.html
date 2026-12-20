@@ -31,24 +31,40 @@ function sphere(parent,x,y,z,r,m,sx=1,sy=1,sz=1){const o=new THREE.Mesh(new THRE
 function makeGranny(){
  const g=new THREE.Group();g.position.set(0,0,4);scene.add(g);granny=g;
  const upper=new THREE.Group();upper.position.y=1.0;g.add(upper);
- const torso=new THREE.Mesh(new THREE.CylinderGeometry(.34,.55,.95,16),M.dress);torso.position.y=.35;torso.castShadow=true;upper.add(torso);
- const apron=box(upper,0,.32,.32,.52,.62,.045,mat(0xe8d8b8));
- const neck=new THREE.Mesh(new THREE.CylinderGeometry(.12,.13,.18,12),M.skin);neck.position.y=.9;upper.add(neck);
- const head=new THREE.Group();head.position.y=.9;upper.add(head);
- sphere(head,0,.28,0,.39,M.skin,1,.98,.9);
- // Soft grey hair, bun and simple friendly face
- sphere(head,0,.52,-.07,.39,M.hair,1,.7,.95);sphere(head,0,.35,-.34,.16,M.hair,1,.9,.8);
- const eyes=[];for(const x of [-.15,.15]){const eye=sphere(head,x,.30,.34,.045,mat(0x443d36));eyes.push(eye);}
- sphere(head,0,.18,.38,.055,mat(0xc98e78),.8,1,.7);
- const smile=new THREE.Mesh(new THREE.TorusGeometry(.09,.012,6,16,Math.PI),mat(0x985e55));smile.position.set(0,.11,.36);smile.rotation.z=Math.PI;head.add(smile);
+ const skirt=new THREE.Mesh(new THREE.CylinderGeometry(.56,.68,.62,24),mat(0x789b83));skirt.position.set(0,-.12,0);upper.add(skirt);skirt.castShadow=true;
+ const torso=new THREE.Mesh(new THREE.CylinderGeometry(.38,.49,.9,20),M.dress);torso.position.y=.38;torso.castShadow=true;upper.add(torso);
+ const cardigan=new THREE.Mesh(new THREE.CylinderGeometry(.395,.505,.88,20,1,true,0,Math.PI),mat(0x9baf91));cardigan.position.y=.39;cardigan.rotation.y=Math.PI/2;upper.add(cardigan);
+ const apron=box(upper,0,.24,.43,.58,.67,.055,mat(0xe8d8b8));
+ box(upper,0,.43,.47,.23,.17,.025,mat(0xc9b58e)); // apron pocket
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,.2,16),M.skin);neck.position.y=.91;upper.add(neck);
+ const head=new THREE.Group();head.position.y=.94;upper.add(head);
+ sphere(head,0,.27,0,.4,M.skin,1,.98,.92);
+ // Silver hair cap, side curls and a small bun.
+ sphere(head,0,.51,-.055,.405,M.hair,1,.72,.98);
+ sphere(head,0,.35,-.34,.19,M.hair,1,.9,.82);
+ sphere(head,-.34,.31,-.03,.15,M.hair,1,.95,1);sphere(head,.34,.31,-.03,.15,M.hair,1,.95,1);
+ sphere(head,0,.48,-.42,.19,M.hair,1,1,1);
+ for(let i=0;i<5;i++){const a=i*Math.PI*2/5;sphere(head,Math.cos(a)*.12,.51+Math.sin(a)*.045,-.43,.09,M.hair,.9,1,.9);}
+ // Face: cheeks, nose, eyes and fine spectacles.
+ for(const x of [-.22,.22])sphere(head,x,.18,.31,.095,mat(0xe8a99a),1,.7,.45);
+ const eyes=[];
+ for(const x of [-.15,.15]){
+  sphere(head,x,.31,.355,.065,mat(0xf8eee0),1,.75,.45);
+  const eye=sphere(head,x,.31,.391,.027,mat(0x443d36),1,1,.6);eyes.push(eye);
+  sphere(head,x,.315,.405,.009,mat(0xffffff));
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.09,.009,6,20),mat(0x766b5b));ring.position.set(x,.31,.36);head.add(ring);
+ }
+ sphere(head,0,.205,.39,.052,mat(0xc98e78),.8,1,.7);
+ const smile=new THREE.Mesh(new THREE.TorusGeometry(.075,.012,6,18,Math.PI),mat(0x985e55));smile.position.set(0,.12,.375);smile.rotation.z=Math.PI;head.add(smile);
  const arms=[],legs=[];
  for(const side of [-1,1]){
-  const arm=new THREE.Group();arm.position.set(side*.39,.68,0);upper.add(arm);
-  const sleeve=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,.56,10),M.dress);sleeve.position.y=-.23;sleeve.rotation.z=side*-.18;arm.add(sleeve);
-  sphere(arm,0,-.55,.02,.12,M.skin);arms.push(arm);
-  const leg=new THREE.Group();leg.position.set(side*.2,.88,0);g.add(leg);
-  const shin=new THREE.Mesh(new THREE.CylinderGeometry(.105,.11,.52,10),mat(0x776b5a));shin.position.y=-.25;leg.add(shin);
-  const shoe=box(leg,0,-.52,.1,.22,.14,.34,M.shoe);legs.push(leg);
+  const arm=new THREE.Group();arm.position.set(side*.43,.69,0);upper.add(arm);
+  const sleeve=new THREE.Mesh(new THREE.CylinderGeometry(.145,.16,.58,14),M.dress);sleeve.position.y=-.23;sleeve.rotation.z=side*-.16;arm.add(sleeve);
+  sphere(arm,0,-.55,.035,.125,M.skin);arms.push(arm);
+  const leg=new THREE.Group();leg.position.set(side*.22,.79,0);g.add(leg);
+  const shin=new THREE.Mesh(new THREE.CylinderGeometry(.11,.115,.48,12),mat(0x776b5a));shin.position.y=-.23;leg.add(shin);
+  const sock=new THREE.Mesh(new THREE.CylinderGeometry(.115,.12,.17,12),mat(0xe8dfce));sock.position.y=-.43;leg.add(sock);
+  const shoe=box(leg,0,-.52,.13,.24,.15,.37,M.shoe);legs.push(leg);
  }
  g.userData={arms,legs,torso,upper,head,eyes};return g;
 }
@@ -56,8 +72,12 @@ function makeHouse(){
  const h=new THREE.Group();h.position.set(-5,0,-8);scene.add(h);
  box(h,0,1.55,0,7,3.1,5.5,M.wall);
  const roof=new THREE.Group();roof.position.y=3.1;h.add(roof);
- const left=box(roof,-1.8,.72,0,4.2,.22,6.1,M.roof);left.rotation.z=-.55;
- const right=box(roof,1.8,.72,0,4.2,.22,6.1,M.roof);right.rotation.z=.55;
+ const left=box(roof,-1.8,.72,0,4.2,.22,6.1,M.roof);left.rotation.z=.55;
+ const right=box(roof,1.8,.72,0,4.2,.22,6.1,M.roof);right.rotation.z=-.55;
+ // Ridge cap and visible wooden fascia make the roof read as a pitched roof.
+ const ridge=box(roof,0,1.78,0,.22,.2,6.22,mat(0x75463d));
+ const fasciaL=box(roof,-3.45,-.18,0,.18,.22,6.18,mat(0x75463d));fasciaL.rotation.z=.55;
+ const fasciaR=box(roof,3.45,-.18,0,.18,.22,6.18,mat(0x75463d));fasciaR.rotation.z=-.55;
  box(h,0,1.2,2.79,1.15,2.35,.16,M.wood);door=box(h,0,1.2,2.9,.92,2.15,.08,mat(0x80563c));
  sphere(h,.31,1.2,2.98,.07,mat(0xe5bd67));
  for(const x of [-2.25,2.25]){box(h,x,2,2.8,1.25,1.1,.12,M.wood);box(h,x,2,2.89,1.03,.88,.05,M.glass);box(h,x,2,2.93,.08,.92,.04,M.cream);box(h,x,2,2.93,1.08,.07,.04,M.cream)}
@@ -163,7 +183,40 @@ function buy(kind,cost,label){
  coins-=cost;purchases[kind]=true;addPurchase(kind);updateInventory();shop.textContent='Куплено: '+label+'! Сад стал уютнее.';
  const ids={rose:'buyRose',feeder:'buyFeeder',lamp:'buyLamp'};$(ids[kind]).textContent='✓ '+label+' — куплено';$(ids[kind]).disabled=true;
 }
-function makeCat(){const g=new THREE.Group();g.position.set(-1.7,0,-3.2);scene.add(g);sphere(g,0,.38,0,.43,mat(0xd18d4f),1.25,.78,.85);sphere(g,0,.75,.22,.3,mat(0xd18d4f),1,.95,.9);for(const x of [-.2,.2]){const ear=new THREE.Mesh(new THREE.ConeGeometry(.12,.28,8),mat(0xd18d4f));ear.position.set(x,.99,.18);g.add(ear);sphere(g,x*.65,.77,.48,.035,mat(0x30271f));}const tail=new THREE.Mesh(new THREE.TorusGeometry(.3,.065,8,16,Math.PI*1.3),mat(0xd18d4f));tail.position.set(0,.52,-.43);tail.rotation.x=Math.PI/2;g.add(tail);cat=g}
+function makeCat(){
+ const g=new THREE.Group();g.position.set(-1.7,0,-3.2);scene.add(g);
+ const fur=mat(0xc58a50),cream=mat(0xf0dfc7),dark=mat(0x49382d),pink=mat(0xd58b83),eyeMat=new THREE.MeshStandardMaterial({color:0x9aaf58,roughness:.35});
+ // Low, softly rounded body with chest, haunches and four paws.
+ sphere(g,0,.39,0,.42,fur,1.42,.78,.82);
+ sphere(g,0,.42,.29,.25,cream,1,.9,.42);
+ for(const x of [-.27,.27]){
+  sphere(g,x,.2,.08,.19,fur,1,.85,1.15);
+  const leg=new THREE.Mesh(new THREE.CylinderGeometry(.09,.105,.27,12),fur);leg.position.set(x,.17,.19);g.add(leg);
+  sphere(g,x,.075,.26,.13,cream,1,.6,1);
+ }
+ // Head, triangular ears, inner ear details and cheek pads.
+ sphere(g,0,.77,.24,.31,fur,1,.96,.92);
+ for(const x of [-.205,.205]){
+  const ear=new THREE.Mesh(new THREE.ConeGeometry(.145,.34,12),fur);ear.position.set(x,1.04,.18);ear.rotation.z=x<0?.16:-.16;g.add(ear);
+  const inner=new THREE.Mesh(new THREE.ConeGeometry(.075,.22,10),pink);inner.position.set(x,1.055,.285);inner.rotation.z=x<0?.16:-.16;g.add(inner);
+  sphere(g,x*.72,.76,.495,.095,cream,1,.78,.55);
+  sphere(g,x*.72,.81,.535,.045,eyeMat,1,1,.5);
+  sphere(g,x*.72,.81,.56,.018,dark,1,1,.5);
+  sphere(g,x*.72-.012,.827,.57,.009,mat(0xffffff));
+ }
+ // Muzzle and tiny nose.
+ sphere(g,0,.68,.53,.105,cream,1.25,.72,.6);
+ sphere(g,0,.72,.595,.045,pink,1.15,.75,.6);
+ const mouth=new THREE.Mesh(new THREE.TorusGeometry(.055,.009,6,16,Math.PI),dark);mouth.position.set(0,.625,.585);mouth.rotation.z=Math.PI;g.add(mouth);
+ // Curved tail made from connected tapered segments.
+ const tailPts=[new THREE.Vector3(0,.42,-.34),new THREE.Vector3(.08,.55,-.58),new THREE.Vector3(.28,.72,-.67),new THREE.Vector3(.43,.88,-.58)];
+ const tailCurve=new THREE.CatmullRomCurve3(tailPts);
+ const tail=new THREE.Mesh(new THREE.TubeGeometry(tailCurve,20,.065,8,false),fur);tail.castShadow=true;g.add(tail);
+ // Subtle tabby markings on forehead and back.
+ for(let i=-1;i<=1;i++){const stripe=box(g,i*.095,.98,.485,.035,.12,.018,mat(0x8c5a35));stripe.rotation.z=i*.22;}
+ sphere(g,0,.71,-.08,.16,mat(0xb77b46),1,.35,1.2);
+ cat=g;
+}
 function makeInteriorHint(){const rug=box(scene,-5,.015,-8,3.8,.04,2.8,mat(0xb96e62));rug.position.y=.02;const table=box(scene,-5,1.05,-7.2,1.7,.16,1.1,M.wood);for(const x of [-.7,.7])for(const z of [-.4,.4])box(scene,-5+x,.52,-7.2+z,.12,1,.12,M.wood);sphere(scene,-5,1.23,-7.2,.16,mat(0xd9a85d));}
 function setup(){
  renderer=new THREE.WebGLRenderer({canvas:$('world'),antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;

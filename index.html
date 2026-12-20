@@ -26,11 +26,11 @@ let renderer,scene,camera,cameraLook=new THREE.Vector3(),car,carBody,petCompanio
 const palette={red:0xd85e48,blue:0x5b9fc0,green:0x71985d,yellow:0xe6b64e};
 const worldNames={meadow:'🌼 Цветочная долина',lake:'🌊 Тихое озеро',village:'🏡 Уютная деревня',mountain:'⛰️ Горные дороги',seaside:'⛵ Морской берег',autumn:'🍂 Осенний парк'};
 const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness});
-const mats={grass:mat(0x709b50),road:mat(0xa69b8a),edge:mat(0xe8d9b9),bark:mat(0x947052),leaf:[mat(0x527b48),mat(0x668d54),mat(0x78995c)],roof:[mat(0xd58b75),mat(0xa77b70),mat(0xd4ad79)],wall:[mat(0xf0dfc1),mat(0xe8cdb5),mat(0xf6ebd5)]};
+const mats={grass:mat(0x568b3f),road:mat(0xa69b8a),edge:mat(0xe8d9b9),bark:mat(0x947052),leaf:[mat(0x527b48),mat(0x668d54),mat(0x78995c)],roof:[mat(0xd58b75),mat(0xa77b70),mat(0xd4ad79)],wall:[mat(0xf0dfc1),mat(0xe8cdb5),mat(0xf6ebd5)]};
 function init(){
  try{renderer=new THREE.WebGLRenderer({canvas:$('world'),antialias:true});}catch(e){$('tip').textContent='К сожалению, браузер не поддерживает 3D-графику. Попробуйте открыть игру в другом браузере.';return}
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(0xe8edda,1);renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.78;
- scene=new THREE.Scene();scene.background=new THREE.Color(0xe8edda);scene.fog=new THREE.Fog(0xe8edda,210,850);
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(0xb9d8e8,1);renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.78;
+ scene=new THREE.Scene();scene.background=new THREE.Color(0xb9d8e8);scene.fog=new THREE.Fog(0xb9d8e8,210,850);
  camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.1,650);
  scene.add(new THREE.HemisphereLight(0xd8d6c1,0x526448,1.55));const sun=new THREE.DirectionalLight(0xe6d4ad,1.45);sun.position.set(-65,100,35);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-100;sun.shadow.camera.right=100;sun.shadow.camera.top=100;sun.shadow.camera.bottom=-100;scene.add(sun);
  makeWorld(world);makeEndlessRoads();makeCar();resetCamera();animate();
@@ -152,7 +152,7 @@ function makeEnhancedScenery(){
 }
 
 function makeDock(x,z,rotation=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rotation;const wood=mat(0x9b754f);for(let i=-2;i<=2;i++){const plank=new THREE.Mesh(new THREE.BoxGeometry(2.2,.22,12),wood);plank.position.set(i*2.15,.45,0);g.add(plank)}for(let side of [-1,1])for(let i=-2;i<=2;i++){const post=new THREE.Mesh(new THREE.CylinderGeometry(.16,.2,1.5,8),wood);post.position.set(side*4.5,.7,i*2.4);g.add(post)}scene.add(g);landmarks.push(g)}
-function makeWorld(type){clearWorld();world=type;scene.background.set(type==='lake'||type==='seaside'?0xcbd9d1:type==='village'||type==='autumn'?0xd8cbb5:type==='mountain'?0xcbd4d1:0xe8edda);scene.fog.color.copy(scene.background);const ground=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),mats.grass);ground.rotation.x=-Math.PI/2;ground.name='terrain';ground.receiveShadow=false;scene.add(ground);makeLushGrass();
+function makeWorld(type){clearWorld();world=type;scene.background.set(type==='lake'||type==='seaside'?0xb8dce8:type==='village'||type==='autumn'?0xd9d8c8:type==='mountain'?0xc5d5e0:0xb9d8e8);scene.fog.color.copy(scene.background);const ground=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),mats.grass);ground.rotation.x=-Math.PI/2;ground.name='terrain';ground.receiveShadow=false;scene.add(ground);
  roadsGroup=new THREE.Group();roadsGroup.name='roads';scene.add(roadsGroup);
  makeRoad([[-95,12],[-65,-18],[-28,-24],[0,0],[24,28],[58,34],[95,5],[120,-28]],9);
  makeRoad([[-8,2],[-28,25],[-48,55],[-30,88],[0,110],[36,92],[50,60]],7);

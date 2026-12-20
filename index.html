@@ -219,44 +219,63 @@ function makeCat(){
 }
 function makeInteriorHint(){
  const room=new THREE.Group();room.position.set(100,0,0);scene.add(room);
- const woodMat=M.wood;
- box(room,0,-.18,0,12,.35,12,mat(0x9b7858));
- box(room,0,2.1,-6,12,.3,4.2,M.wall);
- box(room,-6,2.1,0,.3,12,4.2,M.wall);box(room,6,2.1,0,.3,12,4.2,M.wall);
- box(room,-3.65,2.1,6,4.7,.3,4.2,M.wall);box(room,3.65,2.1,6,4.7,.3,4.2,M.wall);
- // Открытый потолок позволяет видеть всю обстановку сверху.
- for(const x of [-4.6,4.6]){
-  box(room,x,2.45,-5.78,1.65,1.35,.08,woodMat);box(room,x,2.45,-5.72,1.42,1.12,.035,M.glass);
-  box(room,x,2.45,-5.68,.06,1.2,.06,woodMat);box(room,x,2.45,-5.66,1.5,.06,.06,woodMat);
+ const wood=M.wood, wall=M.wall, plaster=mat(0xe7d9bd), trim=mat(0x8b6247), glass=M.glass;
+ box(room,0,-.2,0,12,.4,12,mat(0x9b7858));
+ box(room,0,.025,0,11.65,.05,11.65,mat(0xc9a77d));
+ // Полностью замкнутые задняя и боковые стены.
+ box(room,0,1.65,-5.85,12,3.3,.3,wall);
+ box(room,-5.85,1.65,0,.3,3.3,12,wall);
+ box(room,5.85,1.65,0,.3,3.3,12,wall);
+ // Передняя стена с широким центральным входом.
+ box(room,-4.75,1.65,5.85,2.5,3.3,.3,wall);
+ box(room,4.75,1.65,5.85,2.5,3.3,.3,wall);
+ box(room,0,2.95,5.85,7,.7,.3,wall);
+ for(const x of [-5.64,5.64])box(room,x,.16,0,.12,.22,11.2,trim);
+ // Перегородки формируют четыре отдельные комнаты; проходы оставлены свободными.
+ box(room,-3.85,1.45,-1.25,4,2.9,.22,plaster);
+ box(room,2.95,1.45,-1.25,5.8,2.9,.22,plaster);
+ box(room,.8,1.45,-4.25,.22,2.9,3.5,plaster);
+ box(room,.8,1.45,2.1,.22,2.9,3.5,plaster);
+ // Дверные коробки и плинтусы.
+ for(const x of [-5.64,5.64])for(const z of [-4,0,4])box(room,x,.16,z,.12,.22,3.2,trim);
+ for(const x of [-.9,1.1])box(room,x,1.48,-1.25,.12,2.95,.28,trim);
+ // Окна на наружных стенах.
+ for(const z of [-3.9,2.7]){
+  box(room,-5.66,2.15,z,.08,1.15,1.7,trim);box(room,-5.6,2.15,z,.04,.96,1.48,glass);
+  box(room,5.66,2.15,z,.08,1.15,1.7,trim);box(room,5.6,2.15,z,.04,.96,1.48,glass);
  }
- // Гостиная.
- box(room,-2,.025,-1.1,4.5,.05,3.6,mat(0xb96e62));
- box(room,-2,.58,-2.2,2.6,.9,1,mat(0x78947a));box(room,-2,1.08,-2.62,2.6,.22,.18,mat(0x78947a));
- for(const x of [-2.9,-1.1])box(room,x,.95,-1.67,.16,.48,.18,mat(0x78947a));
- box(room,-2,.62,.65,1.65,.12,1.05,woodMat);
- for(const x of [-2.65,-1.35])for(const z of [.25,1.05])box(room,x,.32,z,.12,.6,.12,woodMat);
- sphere(room,-2,.82,.65,.13,mat(0xd9a85d));
+ box(room,-2.7,2.15,-5.66,1.8,1.15,.08,trim);box(room,-2.7,2.15,-5.6,1.58,.96,.04,glass);
+ // Гостиная — передняя левая.
+ box(room,-3.1,.06,2.5,4.2,.06,3.4,mat(0xb96e62));
+ box(room,-3.1,.62,1.5,2.7,.95,1,mat(0x78947a));
+ box(room,-3.1,1.13,1,2.7,.18,.18,mat(0x78947a));
+ for(const x of [-4.15,-2.05])box(room,x,.95,2.05,.16,.48,.18,mat(0x78947a));
+ box(room,-3.1,.62,4,1.55,.12,.95,wood);
+ for(const x of [-3.7,-2.5])for(const z of [3.65,4.35])box(room,x,.32,z,.12,.6,.12,wood);
+ // Спальня — задняя левая.
+ box(room,-3.35,.48,-3.75,3.4,.45,2.2,mat(0x7894a0));
+ box(room,-3.35,.77,-3.95,3.35,.18,1.65,mat(0xf0dfc7));
+ box(room,-4.15,1.02,-4.45,1.05,.22,.72,mat(0xe7d8c0));
+ box(room,-5.25,.8,-2.35,.65,1.6,.65,wood);
+ // Кухня — задняя правая.
+ box(room,3.25,.72,-4.45,4.3,.18,.85,mat(0xe4d2b2));
+ box(room,3.25,.36,-4.45,4.1,.7,.72,wood);
+ for(const x of [1.65,3.25,4.85])box(room,x,1.35,-5.12,1.25,1,.2,mat(0xe8dfc9));
+ box(room,2.65,.84,-4.4,.8,.04,.48,mat(0x9ab8bd));
+ // Столовая — передняя правая.
+ box(room,3.25,.82,2.4,2,.14,1.45,wood);
+ for(const x of [2.45,4.05])for(const z of [1.75,3.05])box(room,x,.4,z,.12,.8,.12,wood);
+ sphere(room,3.25,.98,2.4,.14,mat(0xd9a85d));
  // Книжный шкаф.
- box(room,-5.45,1.25,1.8,.65,2.5,1.7,woodMat);
- for(const y of [.65,1.35,2.05])box(room,-5.08,y,1.8,.12,.07,1.55,mat(0xead8b8));
- for(let i=0;i<6;i++)box(room,-5.12,.9+i%3*.7,1.25+Math.floor(i/3)*.65,.18,.42,.12,mat([0x78947a,0xc58a50,0x8298b8,0xb96e62,0xd5b66d,0x8caa78][i]));
- // Кухня и шкафчики.
- box(room,3.9,.78,-3.7,3.2,.18,1.05,mat(0xe4d2b2));box(room,3.9,.38,-3.7,3,.72,.88,woodMat);
- for(const x of [2.55,3.9,5.25])box(room,x,1.35,-4.55,1.15,1.05,.22,mat(0xe8dfc9));
- box(room,3.35,.91,-3.65,.85,.035,.55,mat(0x9ab8bd));
- // Обеденный стол и стулья.
- box(room,3.65,.82,-.5,1.8,.14,1.25,woodMat);
- for(const x of [2.95,4.35])for(const z of [-1.05,.05])box(room,x,.4,z,.12,.8,.12,woodMat);
- sphere(room,3.65,.98,-.5,.14,mat(0xd9a85d));
- // Спальня в дальней части.
- box(room,-3.6,.7,-3.65,4.3,1.35,.18,mat(0xd8c4a4));
- box(room,-4.1,.48,-4.65,2.7,.45,1.7,mat(0x7894a0));box(room,-4.1,.78,-4.85,2.75,.2,1.25,mat(0xf0dfc7));
- box(room,-4.1,1.08,-5.05,1.15,.22,.75,mat(0xe7d8c0));
- // Входная дверь.
- box(room,0,1.35,5.82,1.5,2.6,.12,woodMat);box(room,0,1.35,5.73,1.15,2.25,.04,mat(0x9a684b));
- sphere(room,.48,1.3,5.68,.055,mat(0xe5c36b));box(room,0,2.85,5.75,1.8,.12,.2,mat(0x75463d));
- // Комнатное растение.
- const plant=new THREE.Group();plant.position.set(5,0,2.6);room.add(plant);
+ box(room,-5.35,1.2,3,.65,2.35,1.6,wood);
+ for(const y of [.6,1.25,1.9])box(room,-4.99,y,3,.1,.07,1.45,mat(0xead8b8));
+ for(let i=0;i<6;i++)box(room,-5,.82+i%3*.65,2.45+Math.floor(i/3)*.65,.16,.38,.12,mat([0x78947a,0xc58a50,0x8298b8,0xb96e62,0xd5b66d,0x8caa78][i]));
+ // Входная дверь и коробка.
+ box(room,0,1.3,5.68,1.75,2.6,.16,wood);
+ box(room,0,1.3,5.57,1.42,2.3,.05,mat(0x9a684b));
+ sphere(room,.52,1.3,5.5,.06,mat(0xe5c36b));
+ box(room,-.95,1.48,5.62,.14,2.95,.24,trim);box(room,.95,1.48,5.62,.14,2.95,.24,trim);
+ const plant=new THREE.Group();plant.position.set(5,0,4.5);room.add(plant);
  const pot=new THREE.Mesh(new THREE.CylinderGeometry(.28,.2,.48,12),mat(0xb96e62));pot.position.y=.24;plant.add(pot);
  for(let i=0;i<5;i++){const leaf=sphere(plant,Math.cos(i*1.25)*.22,.85+Math.sin(i)*.12,Math.sin(i*1.25)*.22,.25,M.leaf,.65,1.7,.65);leaf.rotation.z=Math.cos(i*1.25)*.35;}
 }

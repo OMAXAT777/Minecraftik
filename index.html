@@ -14,7 +14,7 @@
 <div id="hud" class="panel"><strong>🏡 Бабушкина уютная жизнь</strong><span id="place">Домик у сада</span><span id="clock">☀️ 08:00</span><span id="inventory">🧺 0/5 яблок · 💧 0/16</span></div>
 <div id="task" class="panel">Доброе утро! Прогуляйся по саду и осмотрись.</div>
 <div id="move"><button id="up">▲</button><button id="left">◀</button><button id="down">▼</button><button id="right">▶</button></div>
-<div id="actions"><button id="interact" class="primary">✨ Действие</button><button id="home">🏡 К дому</button></div>
+<div id="actions"><button id="interact" class="primary">✨ Действие</button><button id="home">🏡 К дому</button><button id="newDay">🌅 Новый день</button></div>
 <div id="overlay"><div class="dialog panel"><div class="emoji">👵🏻 🌷 🏡</div><h1>Бабушкина уютная жизнь</h1><p>Спокойный 3D-симулятор обычного дня. Ты играешь за бабушку: гуляй по дворику, ухаживай за цветами, навещай уютный дом и занимайся простыми домашними делами.</p><p><b>Управление:</b> WASD или стрелки — ходить, E — взаимодействовать. На телефоне используй стрелки и кнопку действия.</p><button id="start" class="primary">Начать день</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -130,6 +130,7 @@ function key(e,v){const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowle
 window.addEventListener('wheel',e=>{if(!started)return;e.preventDefault();cameraDistance=THREE.MathUtils.clamp(cameraDistance+Math.sign(e.deltaY)*.8,3.5,13);},{passive:false});\nwindow.addEventListener('keydown',e=>key(e,true));window.addEventListener('keyup',e=>key(e,false));
 for(const [id,x,z,t] of [['up',0,1,0],['down',0,-1,0],['left',0,0,1],['right',0,0,-1]]){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();if(t)turn=t;else move={x,z};b.setPointerCapture(e.pointerId)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{if(t===0&&move.x===x&&move.z===z)move={x:0,z:0};if(t&&turn===t)turn=0})}
 $('interact').addEventListener('click',interact);$('home').addEventListener('click',()=>{if(!granny)return;granny.position.set(-5,0,-1);granny.rotation.y=Math.PI;setTask('🏡 Ты вернулась к дому. Рядом стол для чаепития, а во дворе гуляет Мурка.')});
+$('newDay').addEventListener('click',()=>{if(!started)return;watered=0;appleCount=0;teaMade=false;dayMinutes=480;flowers.forEach(f=>{f.watered=false;f.mesh.material=mat([0xe9a4ad,0xf2d46f,0xf5eee0,0xbda6dc][flowers.indexOf(f)%4]);});apples.forEach(a=>{a.taken=false;a.mesh.visible=true;});updateInventory();setTask('🌅 Начался новый день! Снова можно собирать яблоки, поливать цветы и готовить чай.');});
 $('start').addEventListener('click',()=>{$('overlay').style.display='none';started=true;setTask('🌷 Дела на сегодня: полей 16 цветов, собери 5 яблок, погладь Мурку и приготовь чай у стола. Подходи к предметам и нажимай «Действие».');updateInventory();});
 window.addEventListener('resize',()=>{if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 setup();loop();

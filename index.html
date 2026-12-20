@@ -112,7 +112,7 @@ function makeMoneyBed(){
  for(const zz of [z-1.42,z+1.42])box(scene,x,.2,zz,4,.28,.18,wood);
  for(const xx of [x-1.92,x+1.92])box(scene,xx,.2,z,.18,.28,2.8,wood);
  for(const px of [x-.85,x+.85])for(const pz of [z-.55,z+.55]){
-  const plant=new THREE.Group();plant.position.set(px,.18,pz);scene.add(plant);
+  const plant=new THREE.Group();plant.position.set(px,.18,pz);plant.visible=false;scene.add(plant);
   const stem=new THREE.Mesh(new THREE.CylinderGeometry(.045,.07,.72,8),leaf);stem.position.y=.36;plant.add(stem);
   for(const side of [-1,1]){
    const l=sphere(plant,side*.18,.34,.02,.2,leaf,1.35,.55,.65);l.rotation.z=side*-.35;

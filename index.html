@@ -31,7 +31,7 @@ function init(){
  try{renderer=new THREE.WebGLRenderer({canvas:$('world'),antialias:true});}catch(e){$('tip').textContent='К сожалению, браузер не поддерживает 3D-графику. Попробуйте открыть игру в другом браузере.';return}
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.78;
  scene=new THREE.Scene();scene.background=new THREE.Color(0xb4c3b0);scene.fog=new THREE.Fog(0xb4c3b0,210,850);
- camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,500);
+ camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.1,650);
  scene.add(new THREE.HemisphereLight(0xd8d6c1,0x526448,1.55));const sun=new THREE.DirectionalLight(0xe6d4ad,1.45);sun.position.set(-65,100,35);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-100;sun.shadow.camera.right=100;sun.shadow.camera.top=100;sun.shadow.camera.bottom=-100;scene.add(sun);
  makeWorld(world);makeEndlessRoads();makeCar();resetCamera();animate();
 }
@@ -209,20 +209,22 @@ function makeCar(){
  car.position.set(0,0,0);scene.add(car)
 }
 function resetCar(){if(!car)return;car.position.set(0,0,0);car.rotation.y=0;speed=0;jumpY=0;jumpV=0}
-function resetCamera(){camera.position.set(0,7,-12);cameraLook.set(0,1,5);camera.lookAt(cameraLook)}
+function resetCamera(){camera.position.set(0,10,-18);cameraLook.set(0,1.4,7);camera.lookAt(cameraLook)}
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(socket&&socket.connected&&multiplayerRoom&&car){networkTimer+=dt;if(networkTimer>.1){networkTimer=0;socket.emit('player:update',{x:car.position.x,y:car.position.y,z:car.position.z,rotation:car.rotation.y,color:carColor,world});}}if(car){if(jumpV!==0||jumpY>0){jumpV-=19*dt;jumpY+=jumpV*dt;if(jumpY<0){jumpY=0;jumpV=0}}if(throttle){speed=Math.min(speed+dt*20,30)}else if(reverse){speed=Math.max(speed-dt*16,-10)}else speed*=Math.pow(.965,dt*60);if(Math.abs(speed)<.03)speed=0;car.rotation.y-=steer*dt*(.48+Math.abs(speed)*.025);const dir=new THREE.Vector3(Math.sin(car.rotation.y),0,Math.cos(car.rotation.y));car.position.addScaledVector(dir,speed*dt);const terrain=scene.getObjectByName('terrain');if(terrain){terrain.position.x=car.position.x;terrain.position.z=car.position.z}updateEndlessRoads();if(petCompanion){
  const p=petCompanion,u=p.userData;
- const petTarget=car.position.clone().add(new THREE.Vector3(-Math.sin(car.rotation.y)*3.1,0,-Math.cos(car.rotation.y)*3.1));
- const follow=1-Math.exp(-3.2*dt);p.position.x+=(petTarget.x-p.position.x)*follow;p.position.z+=(petTarget.z-p.position.z)*follow;
+ const forwardToPet=new THREE.Vector3(Math.sin(car.rotation.y),0,Math.cos(car.rotation.y));
+ const sideToPet=new THREE.Vector3(forwardToPet.z,0,-forwardToPet.x);
+ const petTarget=car.position.clone().addScaledVector(forwardToPet,1.4).addScaledVector(sideToPet,2.2);
+ const follow=1-Math.exp(-4.2*dt);p.position.x+=(petTarget.x-p.position.x)*follow;p.position.z+=(petTarget.z-p.position.z)*follow;
  const moving=Math.abs(speed)>.6;u.phase+=dt*(moving?Math.min(15,5+Math.abs(speed)*.65):2);
  u.stumbleIn-=dt;
  if(u.stumbleIn<=0&&u.fall<=0){u.fall=1.05;u.vy=2.1;u.stumbleIn=7+Math.random()*8;p.userData.roll=(Math.random()<.5?-1:1)*(1.0+Math.random()*.6);}
  if(u.fall>0){u.fall-=dt;u.vy-=12*dt;p.position.y+=u.vy*dt;if(p.position.y<0){p.position.y=0;u.vy=Math.abs(u.vy)*.24;if(u.vy<.45)u.vy=0;}p.rotation.z=THREE.MathUtils.damp(p.rotation.z,p.userData.roll,5,dt);p.rotation.x=THREE.MathUtils.damp(p.rotation.x,.35,4,dt);}
  else {p.position.y=THREE.MathUtils.damp(p.position.y,moving?.07+Math.abs(Math.sin(u.phase*2))*.1:0,7,dt);p.rotation.z=THREE.MathUtils.damp(p.rotation.z,0,4,dt);p.rotation.x=THREE.MathUtils.damp(p.rotation.x,0,4,dt);}
- p.rotation.y=THREE.MathUtils.damp(p.rotation.y,car.rotation.y+Math.PI,5,dt);
+ p.rotation.y=THREE.MathUtils.damp(p.rotation.y,car.rotation.y,6,dt);
  u.legs.forEach((leg,n)=>{leg.rotation.x=moving&&u.fall<=0?Math.sin(u.phase+(n%2)*Math.PI)*.65:Math.sin(u.phase*.6+n)*.08;});
  u.head.rotation.x=Math.sin(u.phase*1.7)*.07;u.tail.rotation.x=Math.sin(u.phase*2.8)*.35;
-}carBody.rotation.z=THREE.MathUtils.damp(carBody.rotation.z,-steer*.09,5,dt);const forward=new THREE.Vector3(Math.sin(car.rotation.y),0,Math.cos(car.rotation.y));car.position.y=jumpY;const target=car.position.clone().addScaledVector(forward,-11);target.y+=6.5;camera.position.lerp(target,1-Math.pow(.0005,dt));const lookTarget=car.position.clone().addScaledVector(forward,5);lookTarget.y+=1.2;cameraLook.lerp(lookTarget,1-Math.pow(.0001,dt));camera.lookAt(cameraLook);updateQuest();for(const f of flowers)f.rotation.z=Math.sin(clock.elapsedTime*1.5+f.position.x)*.04;for(const s of souvenirs){s.rotation.y+=dt*.8;s.position.y=1.15+Math.sin(clock.elapsedTime*2+s.position.x)*.18;}}renderer.render(scene,camera)} 
+}carBody.rotation.z=THREE.MathUtils.damp(carBody.rotation.z,-steer*.09,5,dt);const forward=new THREE.Vector3(Math.sin(car.rotation.y),0,Math.cos(car.rotation.y));car.position.y=jumpY;const target=car.position.clone().addScaledVector(forward,-17);target.y+=10;camera.position.lerp(target,1-Math.pow(.0005,dt));const lookTarget=car.position.clone().addScaledVector(forward,7);lookTarget.y+=1.5;cameraLook.lerp(lookTarget,1-Math.pow(.0001,dt));camera.lookAt(cameraLook);updateQuest();for(const f of flowers)f.rotation.z=Math.sin(clock.elapsedTime*1.5+f.position.x)*.04;for(const s of souvenirs){s.rotation.y+=dt*.8;s.position.y=1.15+Math.sin(clock.elapsedTime*2+s.position.x)*.18;}}renderer.render(scene,camera)} 
 function doJump(){if(started&&jumpY<=.01)jumpV=8.5}
 function doQuack(){const q=$('quest');q.textContent='🦆 Кря-кря! Утка сообщает: чай готов, пирожки на подходе!';setTimeout(()=>{if(questStage===0)q.textContent='🐈 Квест 1: найди кошечку у дороги и отвези её домой!'},3200)}
 $('jump').addEventListener('pointerdown',e=>{e.preventDefault();doJump()});$('quack').onclick=doQuack;
@@ -281,7 +283,7 @@ $('refreshRooms').onclick=()=>{if(socket?.connected)socket.emit('rooms:request')
 $('leaveRoom').onclick=()=>{if(socket?.connected)socket.emit('room:leave');multiplayerRoom=null;updateRemotePlayers([]);setMultiStatus('Ты вышел из комнаты.')};
 
 function show(){ $('overlay').style.display='grid'}function hide(){ $('overlay').style.display='none';started=true}
-$('begin').onclick=()=>hide();$('places').onclick=()=>show();$('cars').onclick=()=>show();$('center').onclick=()=>{if(car){camera.position.set(car.position.x,car.position.y+7,car.position.z-12);cameraLook.set(car.position.x,1,car.position.z+4);camera.lookAt(cameraLook)}};
+$('begin').onclick=()=>hide();$('places').onclick=()=>show();$('cars').onclick=()=>show();$('center').onclick=()=>{if(car){camera.position.set(car.position.x,car.position.y+10,car.position.z-18);cameraLook.set(car.position.x,1.5,car.position.z+6);camera.lookAt(cameraLook)}};
 document.querySelectorAll('[data-world]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-world]').forEach(x=>x.classList.toggle('selected',x===b));makeWorld(b.dataset.world)});
 document.querySelectorAll('[data-car]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-car]').forEach(x=>x.classList.toggle('selected',x===b));carColor=b.dataset.car;if(car){scene.remove(car);dispose(car)}makeCar()});
 addEventListener('resize',()=>{if(renderer){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}});

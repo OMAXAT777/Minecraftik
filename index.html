@@ -39,6 +39,15 @@ function addFlower(x,z){const g=new THREE.Group();g.position.set(x,0,z);const st
 function makeRoad(points,width=8){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],.035,p[1])));const verts=[],indices=[],normals=[],uv=[];const seg=260;for(let i=0;i<=seg;i++){const t=i/seg,p=curve.getPoint(t),tan=curve.getTangent(t),side=new THREE.Vector3(-tan.z,0,tan.x).normalize();for(let j=0;j<2;j++){const v=p.clone().addScaledVector(side,(j?1:-1)*width/2);verts.push(v.x,v.y,v.z);normals.push(0,1,0);uv.push(j,t*20)}}for(let i=0;i<seg;i++){let a=i*2;indices.push(a,a+1,a+2,a+1,a+3,a+2)}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(indices);const mesh=new THREE.Mesh(geo,mats.road);mesh.receiveShadow=true;roadsGroup.add(mesh);const line=new THREE.Mesh(new THREE.BoxGeometry(.16,.035,1),mat(0xf2e5c7));for(let i=0;i<48;i++){const p=curve.getPoint(i/48);const d=new THREE.Mesh(new THREE.BoxGeometry(.14,.035,1.6),mat(0xf2e5c7));d.position.set(p.x,.07,p.z);d.rotation.y=Math.atan2(curve.getTangent(i/80).x,curve.getTangent(i/80).z);roadsGroup.add(d)}}
 let roadsGroup;
 function house(x,z,scale=1){const g=new THREE.Group();g.position.set(x,0,z);const w=3.7*scale,h=2.5*scale;const wall=mats.wall[Math.floor(Math.abs(x+z))%3];addBox(g,0,h/2,0,w,h,3.2*scale,wall);const roof=new THREE.Mesh(new THREE.ConeGeometry(3.1*scale,1.9*scale,4),mats.roof[Math.floor(Math.abs(x*z))%3]);roof.position.y=h+0.9*scale;roof.rotation.y=Math.PI/4;roof.castShadow=true;g.add(roof);addBox(g,0,.8*scale,1.62*scale,.8*scale,1.6*scale,.12*scale,mat(0x91694c));for(let sx of [-1,1]){addBox(g,sx*1.1*scale,1.55*scale,1.66*scale,.55*scale,.65*scale,.1*scale,mat(0x9bc4c8))}scene.add(g);landmarks.push(g)}
+
+function makeWindmill(x,z){const g=new THREE.Group();g.position.set(x,0,z);const stone=mat(0xe4d8bd),wood=mat(0x76543b),sail=mat(0xf0e5c9);const base=new THREE.Mesh(new THREE.CylinderGeometry(1.7,.95,7,8),stone);base.position.y=3.5;base.castShadow=true;g.add(base);const cap=new THREE.Mesh(new THREE.ConeGeometry(1.5,2,8),mats.roof[0]);cap.position.y=8;g.add(cap);const hub=new THREE.Group();hub.position.set(0,7.4,1.35);for(let i=0;i<4;i++){const blade=new THREE.Group();blade.rotation.z=i*Math.PI/2;addBox(blade,0,1.45,0,.42,2.9,.18,sail);addBox(blade,0,2.55,0,.68,.55,.2,wood);hub.add(blade)}const center=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.55,12),wood);center.rotation.x=Math.PI/2;hub.add(center);g.add(hub);scene.add(g);landmarks.push(g)}
+function makeGazebo(x,z){const g=new THREE.Group();g.position.set(x,0,z);const wood=mat(0x98724e),roof=mat(0xb87558);const floor=new THREE.Mesh(new THREE.CylinderGeometry(4,4,.3,8),mat(0xd5c4a0));floor.position.y=.15;g.add(floor);for(let i=0;i<6;i++){const a=i*Math.PI/3;const p=new THREE.Mesh(new THREE.CylinderGeometry(.16,.2,3.2,8),wood);p.position.set(Math.cos(a)*3,.? ,Math.sin(a)*3);p.position.y=1.8;g.add(p)}const top=new THREE.Mesh(new THREE.ConeGeometry(4.5,2.2,6),roof);top.position.y=4.5;top.castShadow=true;g.add(top);scene.add(g);landmarks.push(g)}
+function makeTower(x,z){const g=new THREE.Group();g.position.set(x,0,z);const stone=mat(0xd8c9a9),roof=mat(0x7d695b),glass=mat(0x91b9bd);const shaft=new THREE.Mesh(new THREE.CylinderGeometry(1.7,2.2,10,8),stone);shaft.position.y=5;shaft.castShadow=true;g.add(shaft);const cap=new THREE.Mesh(new THREE.ConeGeometry(2.2,2.5,8),roof);cap.position.y=11.2;g.add(cap);for(let y of [4,7,9]){const w=new THREE.Mesh(new THREE.BoxGeometry(.8,1.15,.12),glass);w.position.set(0,y,1.72);g.add(w)}const clock=new THREE.Mesh(new THREE.CircleGeometry(.65,24),mat(0xf4e8c9));clock.position.set(0,8.5,1.76);g.add(clock);scene.add(g);landmarks.push(g)}
+function makeBridge(x,z,rotation=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rotation;const wood=mat(0x9a7049),rail=mat(0xe0c99d);addBox(g,0,.45,0,13,.35,5,wood);for(let side of [-1,1]){addBox(g,0,1.5,side*2.35,13,.18,.18,rail);for(let i=-5;i<=5;i++)addBox(g,i*1.15,1,side*2.35,.16,1.2,.16,wood)}scene.add(g);landmarks.push(g)}
+function makeBarn(x,z){const g=new THREE.Group();g.position.set(x,0,z);addBox(g,0,2.2,0,9,4.4,7,mat(0xb96852));addBox(g,2.3,1.5,3.56,3.2,3,.12,mat(0xf1dfbd));const roof=new THREE.Mesh(new THREE.ConeGeometry(6.1,3.2,4),mat(0x554d49));roof.position.y=5.8;roof.rotation.y=Math.PI/4;roof.castShadow=true;g.add(roof);for(let x0 of [-2.7,2.7]){addBox(g,x0,2.8,3.63,.18,3.5,.12,mat(0xf1dfbd))}scene.add(g);landmarks.push(g)}
+function makeFountain(x,z){const g=new THREE.Group();g.position.set(x,0,z);const stone=mat(0xd7cfb9),water=mat(0x75b9c3,.3);const basin=new THREE.Mesh(new THREE.CylinderGeometry(3,3.3,.65,24),stone);basin.position.y=.35;g.add(basin);const pool=new THREE.Mesh(new THREE.CylinderGeometry(2.65,2.65,.08,24),water);pool.position.y=.7;g.add(pool);const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.35,.55,2,12),stone);pillar.position.y=1.5;g.add(pillar);const bowl=new THREE.Mesh(new THREE.CylinderGeometry(1.3,.5,.45,16),stone);bowl.position.y=2.65;g.add(bowl);scene.add(g);landmarks.push(g)}
+function makeArch(x,z,rotation=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rotation;const stone=mat(0xe5d6b8);for(let side of [-1,1]){const p=new THREE.Mesh(new THREE.BoxGeometry(.8,4.5,.8),stone);p.position.set(side*3,2.25,0);g.add(p)}const beam=new THREE.Mesh(new THREE.BoxGeometry(7,1,.9),stone);beam.position.y=4.6;g.add(beam);const cap=new THREE.Mesh(new THREE.ConeGeometry(4.4,1.1,4),mats.roof[2]);cap.position.y=5.65;cap.rotation.y=Math.PI/4;g.add(cap);scene.add(g);landmarks.push(g)}
+
 function makeWorld(type){clearWorld();world=type;scene.background.set(type==='lake'?0xd5e9e9:type==='village'?0xe9dfcc:0xddebdc);scene.fog.color.copy(scene.background);const ground=new THREE.Mesh(new THREE.PlaneGeometry(1200,1200),mats.grass);ground.rotation.x=-Math.PI/2;ground.name='terrain';ground.receiveShadow=true;scene.add(ground);
  roadsGroup=new THREE.Group();roadsGroup.name='roads';scene.add(roadsGroup);
  makeRoad([[-95,12],[-65,-18],[-28,-24],[0,0],[24,28],[58,34],[95,5],[120,-28]],9);
@@ -54,10 +63,45 @@ function makeWorld(type){clearWorld();world=type;scene.background.set(type==='la
  if(type==='meadow'){for(let i=0;i<180;i++){let x=(Math.random()-.5)*1080,z=(Math.random()-.5)*1080;if(Math.abs(x)<13&&Math.abs(z)<18)continue;addFlower(x,z)}}
  for(let i=0;i<210;i++){let x=(Math.random()-.5)*1080,z=(Math.random()-.5)*1080;if(Math.abs(x)<13&&Math.abs(z)<18)continue;if(type==='lake'&&Math.hypot(x-65,z+75)<32)continue;addTree(x,z,.65+Math.random()*.75)}
  if(type!=='village'){house(-70,-50,1.15);house(82,52,1.05);house(-105,90,.9)}
+ makeWindmill(-145,-95);makeWindmill(185,165);makeGazebo(115,45);makeTower(-230,35);makeBridge(65,-75,.25);makeBridge(-35,120,-.3);makeFountain(20,165);makeArch(-95,-150,.5);makeBarn(145,-125);
  const sign=addBox(scene,0,0,0,.1,.1,.1,mat(0xffffff));sign.visible=false;landmarks.push(sign);
  $('place').textContent=worldNames[type];if(car)resetCar();
 }
-function makeCar(){car=new THREE.Group();const body=new THREE.Group();car.add(body);carBody=body;const bodyMat=mat(palette[carColor],.45),glass=mat(0xa9d0d5,.28),dark=mat(0x303b3c),light=mat(0xffefbd);addBox(body,0,.75,0,2.15,.72,3.8,bodyMat);addBox(body,0,1.35,-.25,1.65,.85,1.85,glass);addBox(body,0,1.15,1.25,1.9,.38,.9,bodyMat);for(let x of [-1,1])for(let z of [-1.25,1.25]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.28,16),dark);wheel.rotation.z=Math.PI/2;wheel.position.set(x*1.06,.43,z);wheel.castShadow=true;car.add(wheel)}for(let x of [-.72,.72]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.38,.2,.08),light);lamp.position.set(x,.85,1.94);car.add(lamp)}car.position.set(0,0,0);scene.add(car)}
+function makeCar(){
+ car=new THREE.Group();const body=new THREE.Group();car.add(body);carBody=body;
+ const paint=mat(palette[carColor],.32),glass=mat(0x9fc8d0,.2),dark=mat(0x252d30,.75),chrome=mat(0xc8c9bd,.35),lamp=mat(0xfff0c4,.25),tail=mat(0xc94d3e,.3),rubber=mat(0x202426,.95);
+ // Sculpted lower body, hood, trunk and cabin
+ addBox(body,0,.72,0,2.25,.68,4.15,paint);
+ addBox(body,0,1.03,1.12,2.12,.34,1.55,paint);
+ addBox(body,0,1.0,-1.48,2.08,.38,.9,paint);
+ addBox(body,0,1.52,-.35,1.78,.92,2.05,paint);
+ // Separate windshield and rear/side windows
+ const windshield=new THREE.Mesh(new THREE.BoxGeometry(1.58,.72,.07),glass);windshield.position.set(0,1.58,.72);windshield.rotation.x=-.22;body.add(windshield);
+ const rearGlass=new THREE.Mesh(new THREE.BoxGeometry(1.5,.67,.07),glass);rearGlass.position.set(0,1.56,-1.35);rearGlass.rotation.x=.25;body.add(rearGlass);
+ for(let side of [-1,1]){
+  const sideWindow=new THREE.Mesh(new THREE.BoxGeometry(.07,.58,1.28),glass);sideWindow.position.set(side*.91,1.58,-.34);body.add(sideWindow);
+  addBox(body,side*1.13,1.22,-.32,.08,.08,1.65,chrome);
+  const mirror= new THREE.Group();mirror.position.set(side*1.14,1.48,.67);addBox(mirror,0,0,0,.28,.2,.3,paint);body.add(mirror);
+  addBox(body,side*1.13,.53,0,.12,.12,2.55,chrome);
+  for(let z of [-1.28,1.28]){
+   const wheelGroup=new THREE.Group();wheelGroup.position.set(side*1.12,.48,z);wheelGroup.rotation.z=Math.PI/2;
+   const tire=new THREE.Mesh(new THREE.CylinderGeometry(.46,.46,.3,24),rubber);wheelGroup.add(tire);
+   const hub=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.315,16),chrome);hub.position.x=side*.01;wheelGroup.add(hub);
+   const center=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.33,12),dark);wheelGroup.add(center);car.add(wheelGroup);
+   for(let k=0;k<8;k++){const spoke=new THREE.Mesh(new THREE.BoxGeometry(.055,.34,.045),chrome);spoke.position.set(0,0,0);spoke.rotation.x=k*Math.PI/4;hub.add(spoke)}
+  }
+  addBox(body,side*.73,.82,2.08,.43,.25,.12,lamp);
+  addBox(body,side*.73,.82,-2.08,.43,.23,.12,tail);
+  addBox(body,side*.72,1.1,-1.75,.12,.12,.28,chrome);
+ }
+ // Front grille, bumpers, details and roof accessories
+ addBox(body,0,.68,2.12,.95,.28,.12,dark);addBox(body,0,.68,2.2,.68,.09,.04,chrome);
+ for(let i=0;i<5;i++)addBox(body,0,.53+i*.055,2.23,.7,.018,.025,chrome);
+ addBox(body,0,.48,2.13,2.05,.16,.18,chrome);addBox(body,0,.48,-2.13,2.05,.16,.18,chrome);
+ addBox(body,0,2.02,-.25,1.35,.09,1.25,chrome);
+ for(let side of [-1,1]){addBox(body,side*.64,2.09,-.25,.08,.08,1.3,dark)}
+ car.position.set(0,0,0);scene.add(car)
+}
 function resetCar(){if(!car)return;car.position.set(0,0,0);car.rotation.y=0;speed=0}
 function resetCamera(){camera.position.set(0,7,-12);cameraLook.set(0,1,5);camera.lookAt(cameraLook)}
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(car){if(throttle){speed=Math.min(speed+dt*9,13)}else if(reverse){speed=Math.max(speed-dt*8,-5)}else speed*=Math.pow(.965,dt*60);if(Math.abs(speed)<.03)speed=0;car.rotation.y-=steer*dt*(.48+Math.abs(speed)*.025);const dir=new THREE.Vector3(Math.sin(car.rotation.y),0,Math.cos(car.rotation.y));car.position.addScaledVector(dir,speed*dt);car.position.x=THREE.MathUtils.clamp(car.position.x,-570,570);car.position.z=THREE.MathUtils.clamp(car.position.z,-570,570);carBody.rotation.z=THREE.MathUtils.damp(carBody.rotation.z,-steer*.09,5,dt);const forward=new THREE.Vector3(Math.sin(car.rotation.y),0,Math.cos(car.rotation.y));const target=car.position.clone().addScaledVector(forward,-11);target.y+=6.5;camera.position.lerp(target,1-Math.pow(.0005,dt));const lookTarget=car.position.clone().addScaledVector(forward,5);lookTarget.y+=1.2;cameraLook.lerp(lookTarget,1-Math.pow(.0001,dt));camera.lookAt(cameraLook);for(const f of flowers)f.rotation.z=Math.sin(clock.elapsedTime*1.5+f.position.x)*.04;}renderer.render(scene,camera)} 

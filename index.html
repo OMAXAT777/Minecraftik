@@ -21,7 +21,7 @@
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const $=id=>document.getElementById(id);
-let scene,camera,renderer,granny,clock=new THREE.Clock(),started=false,door,wateringCan,flowers=[],apples=[],cat=null,watered=0,appleCount=0,coins=0,teaMade=false,dayMinutes=480,actionAnim=null,doorTarget=0,catTime=0,walkTime=0,move={x:0,z:0},turn=0,actionCooldown=0,taskStep=0,cameraDistance=7,cropState='empty',cropGrowth=0,cropWatered=false,cropPlants=[],mintState='empty',mintGrowth=0,mintForTea=false,mintPlants=[],purchases={rose:false,feeder:false,lamp:false};
+let scene,camera,renderer,granny,clock=new THREE.Clock(),started=false,door,wateringCan,flowers=[],apples=[],cat=null,watered=0,appleCount=0,coins=0,teaMade=false,dayMinutes=480,actionAnim=null,doorTarget=0,catTime=0,walkTime=0,move={x:0,z:0},turn=0,actionCooldown=0,taskStep=0,cameraDistance=7,cropState='empty',cropGrowth=0,cropWatered=false,cropPlants=[],cropFurrows=[],cropSeeds=[],mintState='empty',mintGrowth=0,mintForTea=false,mintPlants=[],purchases={rose:false,feeder:false,lamp:false};
 const mat=(color,roughness=.92)=>new THREE.MeshStandardMaterial({color,roughness});
 const M={grass:mat(0x75a653),darkGrass:mat(0x4e813f),wood:mat(0x9a704c),wall:mat(0xf1dfbd),roof:mat(0x9c6254),cream:mat(0xffedcf),dress:mat(0x668d78),skin:mat(0xe9b99a),hair:mat(0xaaa69a),shoe:mat(0x594638),leaf:mat(0x56834b),glass: new THREE.MeshStandardMaterial({color:0x9ed3df,roughness:.25})};
 function box(parent,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
@@ -112,6 +112,12 @@ function makeMoneyBed(){
  box(scene,x,.06,z,3.8,.18,2.8,soil);
  for(const zz of [z-1.42,z+1.42])box(scene,x,.2,zz,4,.28,.18,wood);
  for(const xx of [x-1.92,x+1.92])box(scene,xx,.2,z,.18,.28,2.8,wood);
+ for(let row=0;row<3;row++){
+  const furrow=box(scene,x,.17,z-.72+row*.72,3.15,.025,.12,mat(0x513b2c));furrow.visible=false;cropFurrows.push(furrow);
+  for(let col=0;col<5;col++){
+   const seed=sphere(scene,x-1.25+col*.62,.205,z-.72+row*.72,.055,mat(0xd8bd83),1,.55,.8);seed.visible=false;cropSeeds.push(seed);
+  }
+ }
  for(const px of [x-.85,x+.85])for(const pz of [z-.55,z+.55]){
   const plant=new THREE.Group();plant.position.set(px,.18,pz);plant.visible=false;scene.add(plant);
   const stem=new THREE.Mesh(new THREE.CylinderGeometry(.045,.07,.72,8),leaf);stem.position.y=.36;plant.add(stem);
@@ -202,7 +208,7 @@ function interact(){
    else setTask('🌿 Грядка уже полита. Дай овощам ещё немного подрасти!');
   }else{
    playAction('pick');coins+=cropWatered?20:15;const earned=cropWatered?20:15;cropState='empty';cropGrowth=0;cropWatered=false;
-   cropPlants.forEach(p=>{p.group.visible=false;p.fruit.visible=false;});
+   cropPlants.forEach(p=>{p.group.visible=false;p.fruit.visible=false;});cropFurrows.forEach(f=>f.visible=false);cropSeeds.forEach(seed=>seed.visible=false);
    updateInventory();setTask('🪙 Урожай продан на рынке! Ты заработала '+earned+' монет. Посади новые семена.');
   }
   return;
@@ -220,6 +226,7 @@ function update(dt){
  dayMinutes=(dayMinutes+dt*2.2)%1440;const hh=String(Math.floor(dayMinutes/60)).padStart(2,'0'),mm=String(Math.floor(dayMinutes%60)).padStart(2,'0');$('clock').textContent=(dayMinutes<1080?'☀️ ':'🌙 ')+hh+':'+mm;
  actionCooldown=Math.max(0,actionCooldown-dt);
  if(cropState==='growing'){
+  cropSeeds.forEach(seed=>{seed.visible=cropGrowth<2.5;});
   cropGrowth=Math.min(18,cropGrowth+dt);
   const progress=cropGrowth/18;
   cropPlants.forEach((p,i)=>{
@@ -280,8 +287,8 @@ for(const [id,x,z,t] of [['up',0,1,0],['down',0,-1,0],['left',0,0,1],['right',0,
 $('interact').addEventListener('click',interact);
  $('closeShop').onclick=()=>$('shop').style.display='none';
  $('buyRose').onclick=()=>buy('rose',20,'Розовый куст');$('buyFeeder').onclick=()=>buy('feeder',25,'Кормушка');$('buyLamp').onclick=()=>buy('lamp',30,'Садовый фонарик');$('home').addEventListener('click',()=>{if(!granny)return;granny.position.set(-5,0,-1);granny.rotation.y=Math.PI;setTask('🏡 Ты вернулась к дому. Рядом стол для чаепития, а во дворе гуляет Мурка.')});
-$('newDay').onclick=()=>{watered=0;appleCount=0;teaMade=false;dayMinutes=480;flowers.forEach((f,i)=>{f.watered=false;f.mesh.material=mat([0xe9a4ad,0xf2d46f,0xf5eee0,0xbda6dc][i%4]);});apples.forEach(a=>{a.taken=false;a.mesh.visible=true;});cropState='empty';cropGrowth=0;cropWatered=false;mintState='empty';mintGrowth=0;mintForTea=false;mintPlants.forEach(p=>{p.group.visible=false;p.bud.visible=false;p.center.visible=false;});cropPlants.forEach(p=>{p.group.visible=false;p.fruit.visible=false;});updateInventory();setTask('🌅 Начался новый день! Снова можно собирать яблоки, поливать цветы, выращивать овощи и готовить чай.');};
-$('start').addEventListener('click',()=>{$('overlay').style.display='none';started=true;setTask('🌷 Дела на сегодня: полей цветы, собери яблоки, погладь Мурку, приготовь чай и выращивай овощи и душистую мяту с ромашкой; собранные травы можно заварить в чай.');updateInventory();});
+$('newDay').onclick=()=>{watered=0;appleCount=0;teaMade=false;dayMinutes=480;flowers.forEach((f,i)=>{f.watered=false;f.mesh.material=mat([0xe9a4ad,0xf2d46f,0xf5eee0,0xbda6dc][i%4]);});apples.forEach(a=>{a.taken=false;a.mesh.visible=true;});cropState='empty';cropGrowth=0;cropWatered=false;cropFurrows.forEach(f=>f.visible=false);cropSeeds.forEach(seed=>seed.visible=false);mintState='empty';mintGrowth=0;mintForTea=false;mintPlants.forEach(p=>{p.group.visible=false;p.bud.visible=false;p.center.visible=false;});cropPlants.forEach(p=>{p.group.visible=false;p.fruit.visible=false;});updateInventory();setTask('🌅 Начался новый день! Снова можно собирать яблоки, поливать цветы, выращивать овощи и готовить чай.');};
+$('start').addEventListener('click',()=>{$('overlay').style.display='none';started=true;setTask('🌷 Дела на сегодня: полей цветы, собери яблоки, погладь Мурку, приготовь чай и выращивай овощи и душистую мяту с ромашкой; подготовь почву, сделай бороздки, посей семена и поливай ростки.');updateInventory();});
 window.addEventListener('resize',()=>{if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 setup();loop();
 </script></body></html>

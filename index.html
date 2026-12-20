@@ -19,7 +19,7 @@
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const $=id=>document.getElementById(id);
-let scene,camera,renderer,granny,clock=new THREE.Clock(),started=false,door,wateringCan,flowers=[],apples=[],cat=null,watered=0,appleCount=0,teaMade=false,dayMinutes=480,walkTime=0,move={x:0,z:0},turn=0,actionCooldown=0,taskStep=0;
+let scene,camera,renderer,granny,clock=new THREE.Clock(),started=false,door,wateringCan,flowers=[],apples=[],cat=null,watered=0,appleCount=0,teaMade=false,dayMinutes=480,actionAnim=null,doorTarget=0,catTime=0,walkTime=0,move={x:0,z:0},turn=0,actionCooldown=0,taskStep=0;
 const mat=(color,roughness=.92)=>new THREE.MeshStandardMaterial({color,roughness});
 const M={grass:mat(0x75a653),darkGrass:mat(0x4e813f),wood:mat(0x9a704c),wall:mat(0xf1dfbd),roof:mat(0x9c6254),cream:mat(0xffedcf),dress:mat(0x668d78),skin:mat(0xe9b99a),hair:mat(0xaaa69a),shoe:mat(0x594638),leaf:mat(0x56834b),glass: new THREE.MeshStandardMaterial({color:0x9ed3df,roughness:.25})};
 function box(parent,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
@@ -93,20 +93,33 @@ function setup(){
 }
 function setTask(t){$('task').textContent=t}
 function updateInventory(){$('inventory').textContent='🧺 '+appleCount+'/5 яблок · 💧 '+watered+'/16'}
+function playAction(type){actionAnim={type,time:0,duration:type==='tea'?2.4:1.35};}
 function interact(){
  if(!started||actionCooldown>0)return;actionCooldown=.35;const p=granny.position;const near=(x,z,r=2.3)=>Math.hypot(p.x-x,p.z-z)<r;
  const apple=apples.find(a=>!a.taken&&near(a.x,a.z,1.8));
- if(apple){apple.taken=true;apple.mesh.visible=false;appleCount++;setTask('🍎 Яблоко в корзине! Собрано: '+appleCount+'/5.');updateInventory();return}
+ if(apple){playAction('pick');apple.taken=true;apple.mesh.visible=false;appleCount++;setTask('🍎 Яблоко в корзине! Собрано: '+appleCount+'/5.');updateInventory();return}
  const flower=flowers.find(f=>!f.watered&&near(f.x,f.z,1.9));
- if(flower){flower.watered=true;flower.mesh.material=mat(0x72b95b);watered++;setTask('💧 Цветок полит! Ухаживай за садом: '+watered+'/16.');updateInventory();return}
- if(near(-1.7,-3.2,2.4)){setTask('🐈 Кошка Мурка довольно мурлычет. Ты её погладила.');cat.rotation.y+=.4;return}
- if(near(-5,-5.1,2.4)){door.rotation.y=door.rotation.y===0?-.8:0;setTask(door.rotation.y!==0?'🚪 Ты открыла дверь.':'🚪 Ты закрыла дверь.');return}
- if(near(-5,-7.2,2.3)){if(!teaMade){teaMade=true;setTask('🫖 Чай готов! Можно немного отдохнуть.')}else setTask('☕ Чай уже выпит. Пора снова в сад.');return}
+ if(flower){playAction('water');flower.watered=true;flower.mesh.material=mat(0x72b95b);watered++;setTask('💧 Цветок полит! Ухаживай за садом: '+watered+'/16.');updateInventory();return}
+ if(near(-1.7,-3.2,2.4)){playAction('pet');setTask('🐈 Кошка Мурка довольно мурлычет. Ты её погладила.');cat.rotation.y+=.4;return}
+ if(near(-5,-5.1,2.4)){doorTarget=doorTarget===0?-.8:0;playAction('door');setTask(doorTarget!==0?'🚪 Ты открываешь дверь.':'🚪 Ты закрываешь дверь.');return}
+ if(near(-5,-7.2,2.3)){playAction('tea');if(!teaMade){teaMade=true;setTask('🫖 Чай готов! Можно немного отдохнуть.')}else setTask('☕ Чай уже выпит. Пора снова в сад.');return}
  setTask('🔎 Подойди ближе к цветам, яблокам, кошке, двери или столу и нажми «Действие».');
 }
 function update(dt){
  dayMinutes=(dayMinutes+dt*2.2)%1440;const hh=String(Math.floor(dayMinutes/60)).padStart(2,'0'),mm=String(Math.floor(dayMinutes%60)).padStart(2,'0');$('clock').textContent=(dayMinutes<1080?'☀️ ':'🌙 ')+hh+':'+mm;
  actionCooldown=Math.max(0,actionCooldown-dt);
+ door.rotation.y=THREE.MathUtils.damp(door.rotation.y,doorTarget,5,dt);
+ catTime+=dt;if(cat){cat.position.y=.035+Math.sin(catTime*3)*.035;cat.rotation.y=Math.sin(catTime*.8)*.12;}
+ if(actionAnim){actionAnim.time+=dt;const t=Math.min(1,actionAnim.time/actionAnim.duration),wave=Math.sin(t*Math.PI);const u=granny.userData;let a=0,b=0,lean=0;
+ if(actionAnim.type==='pick'){a=-1.05*wave;lean=-.18*wave;}
+ if(actionAnim.type==='water'){a=-1.25*wave;b=-.75*wave;lean=-.08*wave;}
+ if(actionAnim.type==='pet'){a=-1.4*wave;lean=-.12*wave;}
+ if(actionAnim.type==='door'){a=-.55*wave;lean=-.04*wave;}
+ if(actionAnim.type==='tea'){a=-.9*wave;b=-.9*Math.sin(t*Math.PI*2);lean=-.05*wave;}
+ u.arms[0].rotation.x=THREE.MathUtils.damp(u.arms[0].rotation.x,a,16,dt);u.arms[1].rotation.x=THREE.MathUtils.damp(u.arms[1].rotation.x,b,16,dt);
+ u.torso.rotation.x=lean;u.torso.position.y=1.35+Math.abs(wave)*.025;
+ if(t>=1){u.torso.rotation.x=0;actionAnim=null;}
+ }
  granny.rotation.y+=turn*dt*2.6;const dir=new THREE.Vector3(0,0,move.z).applyAxisAngle(new THREE.Vector3(0,1,0),granny.rotation.y);if(dir.lengthSq()>0){dir.normalize();granny.position.addScaledVector(dir,dt*3.3);walkTime+=dt*9;const u=granny.userData;u.legs.forEach((l,i)=>{l.rotation.x=Math.sin(walkTime+i*Math.PI)*.65});u.arms.forEach((a,i)=>{a.rotation.x=-Math.sin(walkTime+i*Math.PI)*.48});u.torso.position.y=1.35+Math.abs(Math.sin(walkTime*2))*.035;}else{const u=granny.userData;u.legs.forEach(l=>l.rotation.x=THREE.MathUtils.damp(l.rotation.x,0,9,dt));u.arms.forEach(a=>a.rotation.x=THREE.MathUtils.damp(a.rotation.x,0,9,dt));u.torso.position.y=THREE.MathUtils.damp(u.torso.position.y,1.35,8,dt)}
  granny.position.x=THREE.MathUtils.clamp(granny.position.x,-11.5,11.5);granny.position.z=THREE.MathUtils.clamp(granny.position.z,-13,11.5);
  const back=new THREE.Vector3(Math.sin(granny.rotation.y),0,Math.cos(granny.rotation.y)).multiplyScalar(-7);const target=granny.position.clone().add(new THREE.Vector3(back.x,4.2,back.z));camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(granny.position.x,1.3,granny.position.z);

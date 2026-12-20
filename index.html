@@ -26,7 +26,7 @@ let renderer,scene,camera,cameraLook=new THREE.Vector3(),car,carBody,world='mead
 const palette={red:0xd85e48,blue:0x5b9fc0,green:0x71985d,yellow:0xe6b64e};
 const worldNames={meadow:'🌼 Цветочная долина',lake:'🌊 Тихое озеро',village:'🏡 Уютная деревня',mountain:'⛰️ Горные дороги',seaside:'⛵ Морской берег',autumn:'🍂 Осенний парк'};
 const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness});
-const mats={grass:mat(0x718b55),road:mat(0xa69b8a),edge:mat(0xe8d9b9),bark:mat(0x947052),leaf:[mat(0x527b48),mat(0x668d54),mat(0x78995c)],roof:[mat(0xd58b75),mat(0xa77b70),mat(0xd4ad79)],wall:[mat(0xf0dfc1),mat(0xe8cdb5),mat(0xf6ebd5)]};
+const mats={grass:mat(0x78a95b),road:mat(0xa69b8a),edge:mat(0xe8d9b9),bark:mat(0x947052),leaf:[mat(0x527b48),mat(0x668d54),mat(0x78995c)],roof:[mat(0xd58b75),mat(0xa77b70),mat(0xd4ad79)],wall:[mat(0xf0dfc1),mat(0xe8cdb5),mat(0xf6ebd5)]};
 function init(){
  try{renderer=new THREE.WebGLRenderer({canvas:$('world'),antialias:true});}catch(e){$('tip').textContent='К сожалению, браузер не поддерживает 3D-графику. Попробуйте открыть игру в другом браузере.';return}
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.78;
@@ -65,6 +65,80 @@ function updateQuest(){for(let i=souvenirs.length-1;i>=0;i--){if(car.position.di
 function makeCloud(x,y,z,s=1){const g=new THREE.Group();g.position.set(x,y,z);const cloudMat=mat(0xfffdf3,.98);for(const [px,py,pz,r] of [[0,0,0,2.7],[2.2,.35,0,2.1],[-2,.15,.1,1.9],[.8,1,.1,1.8]]){const puff=new THREE.Mesh(new THREE.SphereGeometry(r*s,12,10),cloudMat);puff.position.set(px*s,py*s,pz*s);g.add(puff)}scene.add(g);landmarks.push(g)}
 function makeSouvenir(x,z,index){const g=new THREE.Group();g.position.set(x,1.15,z);const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.8,0),mat(index%3===0?0xf4cf63:index%3===1?0x9bd3d0:0xd9a6c8,.35));g.add(crystal);const ring=new THREE.Mesh(new THREE.TorusGeometry(1.05,.09,8,24),mat(0xf6e8b7,.45));ring.rotation.x=Math.PI/2;g.add(ring);scene.add(g);souvenirs.push(g)}
 function makeRock(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);const rock=mat(0x858d83);for(let i=0;i<4;i++){const m=new THREE.Mesh(new THREE.DodecahedronGeometry((1.3+i*.25)*s,0),rock);m.position.set((i-1.5)*.8*s,.65*s+(i%2)*.35*s,(i%2)*.65*s);m.scale.y=.8;g.add(m)}scene.add(g);landmarks.push(g)}
+
+function makeMountain(x,z,height=75,width=105){
+ const g=new THREE.Group();g.position.set(x,0,z);
+ const rock=mat(0x82958d),shadowRock=mat(0x687d78),snow=mat(0xf4f5e9);
+ const base=new THREE.Mesh(new THREE.ConeGeometry(width,height,7),rock);base.position.y=height/2-2;base.rotation.y=.35;g.add(base);
+ const ridge=new THREE.Mesh(new THREE.ConeGeometry(width*.72,height*.78,7),shadowRock);ridge.position.set(width*.28,height*.34,-width*.12);ridge.rotation.y=.8;g.add(ridge);
+ const cap=new THREE.Mesh(new THREE.ConeGeometry(width*.27,height*.27,7),snow);cap.position.set(-width*.12,height*.82,width*.08);cap.rotation.y=.35;g.add(cap);
+ const cap2=new THREE.Mesh(new THREE.ConeGeometry(width*.19,height*.2,7),snow);cap2.position.set(width*.27,height*.68,-width*.12);cap2.rotation.y=.8;g.add(cap2);
+ scene.add(g);landmarks.push(g);
+}
+function makeFruitTree(x,z,fruitColor=0xe34c42,scale=1){
+ const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.28,.42,2.7,9),mat(0x805638));trunk.position.y=1.35;g.add(trunk);
+ const crown=new THREE.Mesh(new THREE.SphereGeometry(1.75,14,12),mat(0x39864b));crown.position.y=3.45;g.add(crown);
+ const crown2=new THREE.Mesh(new THREE.SphereGeometry(1.2,12,10),mat(0x55a653));crown2.position.set(.9,3.55,.2);g.add(crown2);
+ const fruitMat=mat(fruitColor,.48),leafMat=mat(0x2d713c);
+ for(let i=0;i<9;i++){
+  const a=i*Math.PI*2/9,r=1.15+(i%3)*.17;
+  const fruit=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),fruitMat);
+  fruit.position.set(Math.cos(a)*r,2.75+(i%3)*.48,Math.sin(a)*r);g.add(fruit);
+  const leaf=new THREE.Mesh(new THREE.SphereGeometry(.09,7,6),leafMat);leaf.scale.set(1.8,.45,.8);leaf.position.set(fruit.position.x+.12,fruit.position.y+.2,fruit.position.z);g.add(leaf);
+ }
+ scene.add(g);landmarks.push(g);
+}
+function makePet(x,z,index){
+ const names=['Пёсик','Котик','Кролик','Лисёнок','Панда','Медвежонок','Поросёнок','Овечка','Черепашка','Утёнок'];
+ const colors=[0xc9945d,0x9b9690,0xf0e6d1,0xd87938,0xf0eee5,0x8b684f,0xf0a5ae,0xe8e5d9,0x57965b,0xf2d04d];
+ const g=new THREE.Group(),fur=mat(colors[index]),dark=mat(index===4?0x252525:0x51483e),pink=mat(0xe99a9d),white=mat(0xffffff),beak=mat(0xe98b36);
+ const body=new THREE.Mesh(new THREE.SphereGeometry(.72,14,11),fur);body.scale.set(1,.78,1.35);body.position.y=.78;g.add(body);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.53,14,12),fur);head.position.set(0,1.28,.78);g.add(head);
+ for(const side of [-1,1]){
+  const eye=new THREE.Mesh(new THREE.SphereGeometry(.065,8,7),dark);eye.position.set(side*.2,1.36,1.22);g.add(eye);
+  const leg=new THREE.Mesh(new THREE.SphereGeometry(.2,9,8),fur);leg.scale.set(.8,1.25,.8);leg.position.set(side*.43,.28,.48);g.add(leg);
+  const leg2=leg.clone();leg2.position.z=-.65;g.add(leg2);
+  const ear=new THREE.Mesh(index===2?new THREE.ConeGeometry(.18,.72,8):new THREE.SphereGeometry(.2,9,8),fur);
+  ear.position.set(side*.34,1.76,.72);if(index===2)ear.rotation.z=side*-.12;ear.scale.x=index===2?.72:1;g.add(ear);
+  if(index===1||index===2||index===3){const inner=new THREE.Mesh(new THREE.SphereGeometry(.09,8,7),pink);inner.position.set(side*.34,1.72,.87);g.add(inner)}
+ }
+ if(index===9){const bill=new THREE.Mesh(new THREE.ConeGeometry(.18,.42,8),beak);bill.rotation.x=Math.PI/2;bill.position.set(0,1.2,1.3);g.add(bill)}
+ else {const nose=new THREE.Mesh(new THREE.SphereGeometry(.1,8,7),index===4?dark:pink);nose.position.set(0,1.18,1.27);g.add(nose)}
+ if(index===4){for(const side of [-1,1]){const patch=new THREE.Mesh(new THREE.SphereGeometry(.14,8,7),dark);patch.scale.set(1,.8,.45);patch.position.set(side*.2,1.38,1.12);g.add(patch)}}
+ if(index===8){const shell=new THREE.Mesh(new THREE.SphereGeometry(.78,12,9),mat(0x39734a));shell.scale.set(1,.65,1.2);shell.position.y=1.05;g.add(shell)}
+ const tail=new THREE.Mesh(new THREE.SphereGeometry(index===3?.24:.16,8,7),fur);tail.position.set(0,.95,-.95);g.add(tail);
+ g.position.set(x,0,z);g.rotation.y=(index%4)*.7;scene.add(g);landmarks.push(g);
+ g.userData.petName=names[index];
+}
+function makeLushGrass(){
+ const bladeGeo=new THREE.ConeGeometry(.075,.52,4),bladeMat=mat(0x4e9a43);
+ const field=new THREE.InstancedMesh(bladeGeo,bladeMat,1250),dummy=new THREE.Object3D();
+ for(let i=0;i<1250;i++){
+  const x=(Math.random()-.5)*900,z=(Math.random()-.5)*900;
+  if(Math.abs(x)<11||Math.abs(z)<11)continue;
+  dummy.position.set(x,.22,z);dummy.rotation.set(0,Math.random()*Math.PI,0);
+  const s=.45+Math.random()*.9;dummy.scale.set(s,s,s);dummy.updateMatrix();field.setMatrixAt(i,dummy.matrix);
+ }
+ field.instanceMatrix.needsUpdate=true;scene.add(field);landmarks.push(field);
+}
+function makeSunnySky(){
+ const sunMat=new THREE.MeshBasicMaterial({color:0xffe58a});
+ const sunBall=new THREE.Mesh(new THREE.SphereGeometry(17,24,20),sunMat);sunBall.position.set(-250,185,-410);scene.add(sunBall);landmarks.push(sunBall);
+ const halo=new THREE.Mesh(new THREE.SphereGeometry(24,20,16),new THREE.MeshBasicMaterial({color:0xffe9a6,transparent:true,opacity:.2,depthWrite:false}));
+ halo.position.copy(sunBall.position);scene.add(halo);landmarks.push(halo);
+}
+function makeEnhancedScenery(){
+ makeSunnySky();makeLushGrass();
+ const mountainSpots=[[-500,-480,100,130],[-300,-520,78,115],[-70,-535,105,135],[180,-510,90,120],[430,-470,115,145],[-520,-180,85,115],[520,-130,95,125],[-520,190,110,140],[520,210,100,130],[-420,470,105,135],[-170,510,90,120],[110,520,115,145],[390,485,100,130]];
+ for(const p of mountainSpots)makeMountain(...p);
+ const fruitSpots=[[-145,35],[-130,65],[-105,72],[-90,42],[-45,70],[45,72],[75,85],[105,70],[145,40],[165,70],[-190,-35],[-165,-65],[125,-25],[155,-45],[-260,110],[250,115],[275,75],[-280,-180],[280,-210],[15,245],[65,265],[-90,250],[190,260],[-220,275]];
+ const fruitColors=[0xe34c42,0xf0a23c,0xc94f77,0xe7bd43];
+ fruitSpots.forEach((p,i)=>makeFruitTree(p[0],p[1],fruitColors[i%fruitColors.length],.8+(i%3)*.12));
+ const petSpots=[[-22,18],[22,22],[-45,-35],[48,-38],[-85,105],[95,105],[-145,145],[155,145],[5,205],[210,-80]];
+ petSpots.forEach((p,i)=>makePet(p[0],p[1],i));
+}
+
 function makeDock(x,z,rotation=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rotation;const wood=mat(0x9b754f);for(let i=-2;i<=2;i++){const plank=new THREE.Mesh(new THREE.BoxGeometry(2.2,.22,12),wood);plank.position.set(i*2.15,.45,0);g.add(plank)}for(let side of [-1,1])for(let i=-2;i<=2;i++){const post=new THREE.Mesh(new THREE.CylinderGeometry(.16,.2,1.5,8),wood);post.position.set(side*4.5,.7,i*2.4);g.add(post)}scene.add(g);landmarks.push(g)}
 function makeWorld(type){clearWorld();world=type;scene.background.set(type==='lake'||type==='seaside'?0xa8c2c0:type==='village'||type==='autumn'?0xc8bca7:type==='mountain'?0xb4c4ca:0xe5f0e5);scene.fog.color.copy(scene.background);const ground=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),mats.grass);ground.rotation.x=-Math.PI/2;ground.name='terrain';ground.receiveShadow=false;scene.add(ground);
  roadsGroup=new THREE.Group();roadsGroup.name='roads';scene.add(roadsGroup);
@@ -82,7 +156,7 @@ function makeWorld(type){clearWorld();world=type;scene.background.set(type==='la
  for(let i=0;i<85;i++){let x=(Math.random()-.5)*1080,z=(Math.random()-.5)*1080;if(Math.abs(x)<13&&Math.abs(z)<18)continue;if((type==='lake'||type==='seaside')&&Math.hypot(x-(type==='seaside'?125:65),z+(type==='seaside'?105:75))<55)continue;addTree(x,z,.65+Math.random()*.75)}
  if(type!=='village'){house(-70,-50,1.15);house(82,52,1.05);house(-105,90,.9)}
  for(let i=0;i<9;i++)makeCloud(-420+i*105,42+(i%3)*8,-330+(i%4)*190,.8+(i%3)*.18);makeWindmill(-145,-95);makeWindmill(185,165);makeGazebo(115,45);makeTower(-230,35);makeBridge(65,-75,.25);makeBridge(-35,120,-.3);makeFountain(20,165);makeArch(-95,-150,.5);makeBarn(145,-125);makeLighthouse(285,-175);makeStation(-285,185);makeGreenhouse(205,35);house(255,80,1.25);house(-260,-115,1.1);makeGazebo(-185,205);makeTower(285,225);makeBridge(-210,-235,.7);makeArch(230,-260,-.4);makeFountain(-310,-40);makeBarn(-160,285);makeGreenhouse(315,5);if(type==='mountain'){for(let i=0;i<26;i++)makeRock(-360+(i%7)*115,-320+Math.floor(i/7)*155,.8+(i%3)*.35);makeTower(0,-260);makeBridge(90,80,.8);makeGazebo(-170,40)}if(type==='seaside'){makeLighthouse(245,-155);makeDock(-90,130,-.3);makeGazebo(30,-190);makeArch(210,160,.2)}if(type==='autumn'){for(let i=0;i<24;i++)makeRock(-300+(i%6)*110,180+Math.floor(i/6)*65,.5);makeWindmill(260,-220);makeFountain(-20,-185);makeStation(180,245)}
- souvenirCount=0;for(let i=0;i<18;i++){const x=-260+(i%6)*104+(i%2)*18,z=-235+Math.floor(i/6)*205+(i%3)*17;makeSouvenir(x,z,i)}const sign=addBox(scene,0,0,0,.1,.1,.1,mat(0xffffff));sign.visible=false;landmarks.push(sign);
+ makeEnhancedScenery();souvenirCount=0;for(let i=0;i<18;i++){const x=-260+(i%6)*104+(i%2)*18,z=-235+Math.floor(i/6)*205+(i%3)*17;makeSouvenir(x,z,i)}const sign=addBox(scene,0,0,0,.1,.1,.1,mat(0xffffff));sign.visible=false;landmarks.push(sign);
  $('place').textContent=worldNames[type];resetQuest();if(car)resetCar();
 }
 function makeCar(){

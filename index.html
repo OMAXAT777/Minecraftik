@@ -1,15 +1,15 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Тихий сад</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#d7e8ce;color:#405b43;font-family:Georgia,serif}#game{width:100vw;height:100vh;display:block}
-.panel{background:#fffaf0f2;border:1px solid #d5c9a9;border-radius:20px;box-shadow:0 8px 28px #435a3425}
-#top{position:fixed;left:18px;top:16px;padding:12px 18px;display:flex;align-items:center;gap:16px}#top strong{font-size:21px;color:#52764d}#top span{font:700 14px system-ui;color:#6b7658}
-#side{position:fixed;right:18px;top:16px;width:220px;padding:16px;display:grid;gap:10px}h3{font-size:17px;margin:0;color:#55744e}.hint{font:13px/1.5 system-ui;color:#7a8069}
-button{font:700 15px system-ui;cursor:pointer;border:0;border-radius:14px;padding:13px;background:#f1e9d4;color:#526849;box-shadow:0 3px 0 #d5c9a9}button.primary{background:#668f5d;color:white;box-shadow:0 3px 0 #4e7448}button:active{transform:translateY(2px);box-shadow:none}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#dcebf0;color:#46535a;font-family:Georgia,serif}#game{width:100vw;height:100vh;display:block}
+.panel{background:#fffaf0f2;border:1px solid #c9b99b;border-radius:20px;box-shadow:0 8px 28px #435a3425}
+#top{position:fixed;left:18px;top:16px;padding:12px 18px;display:flex;align-items:center;gap:16px}#top strong{font-size:21px;color:#496d83}#top span{font:700 14px system-ui;color:#68747b}
+#side{position:fixed;right:18px;top:16px;width:220px;padding:16px;display:grid;gap:10px}h3{font-size:17px;margin:0;color:#496d83}.hint{font:13px/1.5 system-ui;color:#73766f}
+button{font:700 15px system-ui;cursor:pointer;border:0;border-radius:14px;padding:13px;background:#f4dfaa;color:#665333;box-shadow:0 3px 0 #d6bd80}button.primary{background:#668da4;color:white;box-shadow:0 3px 0 #496f85}button:active{transform:translateY(2px);box-shadow:none}
 #bottom{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:9px;padding:9px}
 #toast{position:fixed;top:95px;left:50%;transform:translateX(-50%);padding:12px 20px;opacity:0;transition:opacity .2s;font:700 14px system-ui;pointer-events:none}
-#shop,#albumModal,#start{position:fixed;inset:0;display:none;place-items:center;background:#263b2b70;z-index:5}.modal{width:min(430px,92vw);max-height:85vh;overflow:auto;padding:22px;display:grid;gap:12px}.shoprow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;background:#f1efd9;border-radius:12px;font:15px system-ui}.buy{padding:9px 12px;background:#8ba77b;color:white;box-shadow:none}
-#start{display:grid;background:linear-gradient(#d7e8cee8,#f5e8d5f2);z-index:8}#intro{width:min(540px,92vw);padding:30px;text-align:center}#intro .flowers{font-size:58px}#intro h1{font-size:clamp(38px,7vw,60px);margin:8px;color:#557b50}#intro p{font:16px/1.65 system-ui;color:#69755e}
+#shop,#albumModal,#start{position:fixed;inset:0;display:none;place-items:center;background:#263b2b70;z-index:5}.modal{width:min(430px,92vw);max-height:85vh;overflow:auto;padding:22px;display:grid;gap:12px}.shoprow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;background:#f1efd9;border-radius:12px;font:15px system-ui}.buy{padding:9px 12px;background:#668da4;color:white;box-shadow:none}
+#start{display:grid;background:linear-gradient(#d7e8cee8,#f5e8d5f2);z-index:8}#intro{width:min(540px,92vw);padding:30px;text-align:center}#intro .flowers{font-size:58px}#intro h1{font-size:clamp(38px,7vw,60px);margin:8px;color:#496d83}#intro p{font:16px/1.65 system-ui;color:#68747b}
 @media(max-width:760px){#top{left:7px;top:7px;padding:8px;gap:8px}#top strong{font-size:16px}#top span{font-size:11px}#side{right:7px;top:90px;width:164px;padding:10px;gap:7px}#side button{font-size:12px;padding:10px}#side .hint{font-size:11px}#bottom{bottom:7px;gap:5px;padding:6px}#bottom button{font-size:11px;padding:9px}}
 </style></head><body>
 <canvas id="game"></canvas>
@@ -36,14 +36,14 @@ function flower(x,y,size,color,kind){
 }
 function draw(){
  layout();const w=innerWidth,h=innerHeight;ctx.clearRect(0,0,w,h);
- const bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#d7e8ce');bg.addColorStop(1,'#b7d1a6');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ const bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#dcebf0');bg.addColorStop(.55,'#e8e4d1');bg.addColorStop(1,'#f2dfc2');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
  // garden earth, softly rounded border
- rr(ox-18,oy-18,W*cell+36,H*cell+36,30,'#8eaa76');rr(ox-12,oy-12,W*cell+24,H*cell+24,25,'#d4c49c');
- rr(ox-7,oy-7,W*cell+14,H*cell+14,21,'#8fb47c');
+ rr(ox-18,oy-18,W*cell+36,H*cell+36,30,'#9b7958');rr(ox-12,oy-12,W*cell+24,H*cell+24,25,'#e7d5ad');
+ rr(ox-7,oy-7,W*cell+14,H*cell+14,21,'#c7b98d');
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
   const px=ox+x*cell,py=oy+y*cell,t=grid[y][x];
-  ctx.fillStyle=(x*13+y*7)%3===0?'#91b97d':(x+y)%2?'#9fc78b':'#a7cc91';ctx.fillRect(px,py,cell,cell);
-  for(let k=0;k<3;k++){const gx=px+((x*31+y*17+k*19)%Math.max(1,cell)),gy=py+((y*23+x*11+k*13)%Math.max(1,cell));ctx.fillStyle='#d4e4b7aa';ctx.fillRect(gx,gy,1.5,3)}
+  ctx.fillStyle=(x*13+y*7)%3===0?'#a9c98e':(x+y)%2?'#b8d39a':'#c5dba7';ctx.fillRect(px,py,cell,cell);
+  for(let k=0;k<3;k++){const gx=px+((x*31+y*17+k*19)%Math.max(1,cell)),gy=py+((y*23+x*11+k*13)%Math.max(1,cell));ctx.fillStyle='#e7e4c4aa';ctx.fillRect(gx,gy,1.5,3)}
   if(t?.type==='crop'){
    const s=seeds[t.kind],progress=Math.min(1,(Date.now()-t.planted)/1000/s.time),cx=px+cell/2,cy=py+cell*.72;
    if(progress<.25){ctx.fillStyle='#6b8c50';ctx.beginPath();ctx.ellipse(cx,cy,cell*.12,cell*.07,-.4,0,Math.PI*2);ctx.fill()}

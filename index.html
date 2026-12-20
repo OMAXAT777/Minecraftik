@@ -1,129 +1,78 @@
 <!doctype html>
-<html lang="ru">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Тихий сад — уютная игра</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Тихий сад</title>
 <style>
-:root{--ink:#405b46;--cream:#fff9eb;--leaf:#7fa875;--pink:#e99bad}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#dcebcf;color:var(--ink);font-family:"Trebuchet MS",system-ui,sans-serif}
-#game{display:block;width:100vw;height:100vh;cursor:crosshair}
-.panel{background:#fffaf0ed;border:2px solid #91ad7e;border-radius:17px;box-shadow:0 4px 0 #789769,0 8px 22px #486c3620}
-#top{position:fixed;left:16px;top:14px;padding:10px 14px;display:flex;align-items:center;gap:12px;pointer-events:none}
-.logo{font-size:20px;font-weight:1000}.logo span{color:#d97891}.stat{font-size:13px;font-weight:800;background:#f2efd9;padding:7px 10px;border-radius:12px}
-#side{position:fixed;right:16px;top:14px;width:238px;padding:14px;display:grid;gap:10px}
-h3{margin:0 0 2px;font-size:15px}.muted{font-size:11px;color:#71866d;line-height:1.4}
-.tool{border:2px solid #d5e2c7;background:#fffdf6;border-radius:14px;padding:12px;text-align:left;color:var(--ink);font:inherit;cursor:pointer;display:flex;gap:11px;align-items:center;min-height:58px}.tool b{font-size:25px}.tool span{font-size:15px;font-weight:900}.tool small{font-size:12px}
-.tool b{font-size:20px}.tool small{display:block;color:#71866d;font-size:11px}.tool.active{border-color:#e48ba3;background:#fff0f3}
-#bottom{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;padding:8px}
-.action{border:0;border-radius:13px;padding:12px 15px;background:#fffdf5;color:var(--ink);font:700 15px/1.2 'Trebuchet MS',system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 0 #b5c9a5;min-height:44px}
-#toast{position:fixed;top:88px;left:50%;transform:translateX(-50%);padding:10px 18px;background:#fff9e9;border:2px solid #9bbd83;border-radius:14px;font-weight:800;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center}
-#help{position:fixed;left:16px;bottom:14px;padding:9px 12px;font-size:11px;line-height:1.5;max-width:245px}
-#shop,#album{position:fixed;inset:0;background:#314b3575;display:none;place-items:center;z-index:5}
-.modal{width:min(440px,92vw);padding:20px;display:grid;gap:10px}
-.shoprow{display:flex;justify-content:space-between;align-items:center;padding:9px;background:#f6f2df;border-radius:12px;gap:8px}
-.buy{border:0;background:#8eb77a;color:white;font-weight:900;padding:8px 12px;border-radius:9px;cursor:pointer}
-#start{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:linear-gradient(#d5ebc7e8,#f8e9d1f2)}
-#intro{width:min(550px,92vw);padding:28px;text-align:center}
-#intro h1{font-size:clamp(34px,7vw,58px);line-height:1;margin:0 0 10px;color:#4e8052}
-#intro p{line-height:1.6;color:#61765b}
-#play{border:0;background:#e98fa6;color:white;padding:14px 28px;border-radius:14px;font-size:17px;font-weight:1000;cursor:pointer;box-shadow:0 5px 0 #bd6c83}
-@media(max-width:760px){#side{width:168px;right:7px;top:104px;padding:8px;gap:6px}.tool{padding:7px;font-size:12px;min-height:48px}.tool b{font-size:20px}.tool span{font-size:12px}#top{left:8px;top:8px;gap:5px;flex-wrap:wrap;padding:8px}.logo{font-size:16px}#help{display:none}#bottom{bottom:8px}.action{padding:9px;font-size:12px;min-height:40px}}
-</style>
-</head>
-<body>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#d7e8ce;color:#405b43;font-family:Georgia,serif}#game{width:100vw;height:100vh;display:block}
+.panel{background:#fffaf0f2;border:1px solid #d5c9a9;border-radius:20px;box-shadow:0 8px 28px #435a3425}
+#top{position:fixed;left:18px;top:16px;padding:12px 18px;display:flex;align-items:center;gap:16px}#top strong{font-size:21px;color:#52764d}#top span{font:700 14px system-ui;color:#6b7658}
+#side{position:fixed;right:18px;top:16px;width:220px;padding:16px;display:grid;gap:10px}h3{font-size:17px;margin:0;color:#55744e}.hint{font:13px/1.5 system-ui;color:#7a8069}
+button{font:700 15px system-ui;cursor:pointer;border:0;border-radius:14px;padding:13px;background:#f1e9d4;color:#526849;box-shadow:0 3px 0 #d5c9a9}button.primary{background:#d9899a;color:white;box-shadow:0 3px 0 #b96d7e}button:active{transform:translateY(2px);box-shadow:none}
+#bottom{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:9px;padding:9px}
+#toast{position:fixed;top:95px;left:50%;transform:translateX(-50%);padding:12px 20px;opacity:0;transition:opacity .2s;font:700 14px system-ui;pointer-events:none}
+#shop,#album,#start{position:fixed;inset:0;display:none;place-items:center;background:#263b2b70;z-index:5}.modal{width:min(430px,92vw);max-height:85vh;overflow:auto;padding:22px;display:grid;gap:12px}.shoprow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;background:#f4efdf;border-radius:12px;font:15px system-ui}.buy{padding:9px 12px;background:#8ba77b;color:white;box-shadow:none}
+#start{display:grid;background:linear-gradient(#d7e8cee8,#f5e8d5f2);z-index:8}#intro{width:min(540px,92vw);padding:30px;text-align:center}#intro .flowers{font-size:58px}#intro h1{font-size:clamp(38px,7vw,60px);margin:8px;color:#557b50}#intro p{font:16px/1.65 system-ui;color:#69755e}
+@media(max-width:760px){#top{left:7px;top:7px;padding:8px;gap:8px}#top strong{font-size:16px}#top span{font-size:11px}#side{right:7px;top:90px;width:164px;padding:10px;gap:7px}#side button{font-size:12px;padding:10px}#side .hint{font-size:11px}#bottom{bottom:7px;gap:5px;padding:6px}#bottom button{font-size:11px;padding:9px}}
+</style></head><body>
 <canvas id="game"></canvas>
-<div id="top" class="panel"><div class="logo">🌷 ТИХИЙ <span>САД</span></div><div class="stat">🪙 <b id="coins">25</b></div><div class="stat">🌼 <b id="harvest">0</b> цветов</div><div class="stat">☀️ День <b id="day">1</b></div></div>
-<aside id="side" class="panel"><h3>🌱 Что будем делать?</h3>
-<button class="tool active" data-tool="plant"><b>🌷</b><span>Сажать<small>Выбранные семена</small></span></button>
-<button class="tool" data-tool="water"><b>💧</b><span>Поливать<small>Подарить капельку воды</small></span></button>
-<button class="tool" data-tool="harvest"><b>🧺</b><span>Собирать<small>Готовые цветы и овощи</small></span></button>
-<button class="tool" data-tool="decorate"><b>🪴</b><span>Украшать<small>Поставить декор</small></span></button>
-<div class="muted" id="selected">Семена: ромашка 🌼</div>
-<button class="action" id="openShop">🌱 Выбрать цветы</button>
-<button class="action" id="catButton">🐈 Позвать котика</button>
-<div class="muted">Просто нажмите на травку — цветок посадится сам. Никаких сложных правил.</div>
-<button class="action" id="openAlbum">📖 Мой альбом</button>
-</aside>
-<div id="bottom" class="panel"><button class="action" id="save">💾 Сохранить сад</button><button class="action" id="undo">↶ Отменить</button></div>
-<div id="help" class="panel">1. Выберите цветок. 2. Нажмите на травку. 3. Полейте и соберите, когда подрастёт. Всё! 🌷</div>
-<div id="toast"></div>
-<div id="shop"><div class="modal panel"><h2 style="margin:0">🌼 Лавка садовницы</h2><p class="muted">Выберите семена. Здесь всегда спокойно и никто не торопит.</p><div id="shopRows"></div><button class="action" id="closeShop">Закрыть</button></div></div>
-<div id="album"><div class="modal panel"><h2 style="margin:0">📖 Альбом сада</h2><div id="albumText" class="muted"></div><button class="action" id="closeAlbum">Закрыть</button></div></div>
-<div id="start"><div id="intro" class="panel"><div style="font-size:52px">🌷🦋🌼</div><h1>Тихий сад</h1><p>Маленькое уютное место, где можно выращивать цветы, сажать клубнику, украшать дорожки и просто отдыхать.</p><p><b>Здесь нет проигрыша, врагов и таймеров.</b><br>Цветы растут в своём темпе. Можно зайти на минутку или остаться подольше.</p><button id="play">Войти в свой сад</button><div class="muted" style="margin-top:14px">Для компьютера: мышь для действий, WASD не требуется. Весь сад помещается на экране.</div></div></div>
+<div id="top" class="panel"><strong>🌿 Тихий сад</strong><span>🪙 <b id="coins">20</b></span><span>🌸 <b id="harvest">0</b></span></div>
+<aside id="side" class="panel"><h3>Добро пожаловать!</h3><div class="hint">Всё очень просто: нажмите на свободное место — посадится цветок. Нажмите на выросший цветок — соберёте его.</div><button class="primary" id="flowers">🌷 Выбрать цветы</button><button id="cat">🐈 Позвать котика</button><div class="hint">Цветам некуда спешить. Можно просто любоваться садом.</div></aside>
+<div id="bottom" class="panel"><button id="save">💾 Сохранить</button><button id="album">📖 Альбом сада</button></div><div id="toast" class="panel"></div>
+<div id="shop"><div class="modal panel"><h2 style="margin:0">🌼 Какие цветы посадим?</h2><div class="hint">Выберите любимые семена. Первые ромашки бесплатные.</div><div id="rows"></div><button id="closeShop">Готово</button></div></div>
+<div id="albumModal"><div class="modal panel"><h2>📖 Альбом сада</h2><div id="albumText" class="hint"></div><button id="closeAlbum">Закрыть</button></div></div>
+<div id="start"><div id="intro" class="panel"><div class="flowers">🌷 🌼 🦋</div><h1>Тихий сад</h1><p>Маленький красивый сад для отдыха. Сажайте цветы, встречайте бабочек и слушайте тишину.</p><p><b>Всего одно правило:</b> нажимайте на свободную травку, чтобы посадить цветок. Когда он расцветёт — нажмите на него.</p><button class="primary" id="play">Войти в сад</button></div></div>
 <script>
 (()=>{
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-const W=18,H=13,tiles=Array.from({length:H},()=>Array(W).fill(null));
-let coins=25,harvest=0,tool='plant',seed='daisy',decor='bench',day=1,started=false,sound=false,lastAction=null;
-const seeds={
- daisy:{name:'Ромашка',emoji:'🌼',price:0,grow:12,value:4},
- tulip:{name:'Тюльпан',emoji:'🌷',price:5,grow:18,value:7},
- rose:{name:'Роза',emoji:'🌹',price:9,grow:25,value:11},
- sunflower:{name:'Подсолнух',emoji:'🌻',price:7,grow:22,value:9},
- lavender:{name:'Лаванда',emoji:'🪻',price:6,grow:20,value:8},
- strawberry:{name:'Клубника',emoji:'🍓',price:8,grow:24,value:10}
-};
-const decorItems={bench:{name:'Скамейка',emoji:'🪑',price:8},bird:{name:'Домик для птиц',emoji:'🐦',price:6},pond:{name:'Пруд',emoji:'🪷',price:12},lantern:{name:'Фонарик',emoji:'🏮',price:5},cat:{name:'Котик',emoji:'🐈',price:15},fountain:{name:'Фонтанчик',emoji:'⛲',price:18}};
-const el=id=>document.getElementById(id);
-function resize(){const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.floor(innerWidth*dpr);canvas.height=Math.floor(innerHeight*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);draw()}
-let cell=48,ox=0,oy=0;
-function layout(){const side=innerWidth>760?250:175,top=75,bottom=70;cell=Math.floor(Math.min((innerWidth-side-55)/W,(innerHeight-top-bottom-20)/H));cell=Math.max(22,Math.min(58,cell));ox=Math.max(10,(innerWidth-side-W*cell)/2);oy=Math.max(82,(innerHeight-H*cell-bottom)/2+5)}
-function roundRect(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),W=16,H=11;
+let grid=Array.from({length:H},()=>Array(W).fill(null)),coins=20,harvest=0,seed='daisy',started=false,cell=48,ox=0,oy=0,last=0;
+const seeds={daisy:{name:'Ромашка',emoji:'🌼',price:0,time:18,value:3,color:'#fff5d8'},tulip:{name:'Тюльпан',emoji:'🌷',price:4,time:25,value:5,color:'#e78b9d'},rose:{name:'Роза',emoji:'🌹',price:7,time:32,value:7,color:'#d96b78'},sun:{name:'Подсолнух',emoji:'🌻',price:6,time:28,value:6,color:'#f4bd45'},lavender:{name:'Лаванда',emoji:'🪻',price:5,time:26,value:5,color:'#a58ac5'}};
+const $=id=>document.getElementById(id);
+function layout(){cell=Math.max(25,Math.min(58,Math.floor(Math.min((innerWidth-(innerWidth>760?260:180)-50)/W,(innerHeight-150)/H))));ox=Math.max(8,(innerWidth-(innerWidth>760?240:170)-W*cell)/2);oy=Math.max(75,(innerHeight-H*cell)/2)}
+function rr(x,y,w,h,r,color){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=color;ctx.fill()}
+function flower(x,y,size,color,kind){
+ ctx.save();ctx.translate(x,y);
+ ctx.strokeStyle='#47784d';ctx.lineWidth=Math.max(2,size*.07);ctx.beginPath();ctx.moveTo(0,size*.35);ctx.quadraticCurveTo(-size*.08,0,0,-size*.42);ctx.stroke();
+ ctx.fillStyle='#5e985d';ctx.beginPath();ctx.ellipse(-size*.18,size*.12,size*.2,size*.08,-.5,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(size*.17,size*.2,size*.18,size*.07,.5,0,Math.PI*2);ctx.fill();
+ const petals=kind==='sun'?12:kind==='lavender'?5:8;for(let i=0;i<petals;i++){const a=i*Math.PI*2/petals;ctx.save();ctx.rotate(a);ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(0,-size*.48,size*.13,size*.28,0,0,Math.PI*2);ctx.fill();ctx.restore()}
+ ctx.fillStyle=kind==='daisy'?'#e9b94e':'#8b583e';ctx.beginPath();ctx.arc(0,-size*.42,size*.14,0,Math.PI*2);ctx.fill();ctx.restore()
+}
 function draw(){
- const w=innerWidth,h=innerHeight;ctx.clearRect(0,0,w,h);ctx.fillStyle='#dcebcf';ctx.fillRect(0,0,w,h);layout();
- // soft meadow and garden boundary
- ctx.fillStyle='#b9d8a7';ctx.beginPath();ctx.roundRect(ox-12,oy-12,W*cell+24,H*cell+24,24);ctx.fill();
+ layout();const w=innerWidth,h=innerHeight;ctx.clearRect(0,0,w,h);
+ const bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#d7e8ce');bg.addColorStop(1,'#b7d1a6');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ // garden earth, softly rounded border
+ rr(ox-18,oy-18,W*cell+36,H*cell+36,30,'#8eaa76');rr(ox-12,oy-12,W*cell+24,H*cell+24,25,'#d4c49c');
+ rr(ox-7,oy-7,W*cell+14,H*cell+14,21,'#8fb47c');
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-  const px=ox+x*cell,py=oy+y*cell,t=tiles[y][x];
-  ctx.fillStyle=(x+y)%2?'#a9cf91':'#afd397';ctx.fillRect(px,py,cell,cell);
-  if((x*7+y*13)%17===0){ctx.fillStyle='#8fbd7e';ctx.font=Math.floor(cell*.22)+'px serif';ctx.fillText('✿',px+cell*.12,py+cell*.32)}
-  if(t){
-   if(t.type==='plot'){
-    roundRect(px+3,py+3,cell-6,cell-6,8,'#9b704e','#7c593f');
-    roundRect(px+7,py+7,cell-14,cell-14,6,'#76563f');
-    if(t.crop){const c=seeds[t.crop];const age=(Date.now()-t.planted)/1000;const growTime=c.grow*(t.watered?.7:1);const progress=Math.min(1,age/growTime);const ready=progress>=1;
-     ctx.textAlign='center';ctx.font=Math.floor(cell*(.35+progress*.18))+'px serif';ctx.fillText(ready?c.emoji:(progress>.55?'🌱':'·'),px+cell/2,py+cell*.65);
-     if(t.watered){ctx.font=Math.floor(cell*.18)+'px serif';ctx.fillText('💧',px+cell*.78,py+cell*.27)}
-     if(ready){ctx.fillStyle='#fff7d9';ctx.beginPath();ctx.arc(px+cell*.78,py+cell*.22,cell*.11,0,Math.PI*2);ctx.fill();ctx.fillStyle='#6b8c55';ctx.font='bold '+Math.floor(cell*.14)+'px sans-serif';ctx.fillText('✓',px+cell*.78,py+cell*.27)}
-    }else{ctx.fillStyle='#c19a70';ctx.font=Math.floor(cell*.2)+'px serif';ctx.textAlign='center';ctx.fillText('＋',px+cell/2,py+cell*.62)}
-   }else if(t.type==='decor'){ctx.textAlign='center';ctx.font=Math.floor(cell*.62)+'px serif';ctx.fillText(t.emoji,px+cell/2,py+cell*.72)}
-  }
-  ctx.strokeStyle='#ffffff24';ctx.strokeRect(px,py,cell,cell);
+  const px=ox+x*cell,py=oy+y*cell,t=grid[y][x];
+  ctx.fillStyle=(x*13+y*7)%3===0?'#91b97d':(x+y)%2?'#9fc78b':'#a7cc91';ctx.fillRect(px,py,cell,cell);
+  for(let k=0;k<3;k++){const gx=px+((x*31+y*17+k*19)%Math.max(1,cell)),gy=py+((y*23+x*11+k*13)%Math.max(1,cell));ctx.fillStyle='#d4e4b7aa';ctx.fillRect(gx,gy,1.5,3)}
+  if(t?.type==='crop'){
+   const s=seeds[t.kind],progress=Math.min(1,(Date.now()-t.planted)/1000/s.time),cx=px+cell/2,cy=py+cell*.72;
+   if(progress<.25){ctx.fillStyle='#6b8c50';ctx.beginPath();ctx.ellipse(cx,cy,cell*.12,cell*.07,-.4,0,Math.PI*2);ctx.fill()}
+   else flower(cx,cy,cell*(.23+progress*.28),s.color,t.kind);
+   if(progress>=1){ctx.fillStyle='#fff5cf';ctx.beginPath();ctx.arc(px+cell*.79,py+cell*.2,cell*.12,0,Math.PI*2);ctx.fill();ctx.fillStyle='#6c8c50';ctx.font='bold '+cell*.17+'px system-ui';ctx.textAlign='center';ctx.fillText('✓',px+cell*.79,py+cell*.26)}
+  }else if(t?.type==='cat'){ctx.font=cell*.58+'px serif';ctx.textAlign='center';ctx.fillText('🐈',px+cell/2,py+cell*.7)}
+  else if(t?.type==='decor'){ctx.font=cell*.55+'px serif';ctx.textAlign='center';ctx.fillText(t.emoji,px+cell/2,py+cell*.7)}
  }
- // winding stone path
- ctx.globalAlpha=.85;for(let i=0;i<8;i++){const x=ox+(4+i)*cell, y=oy+Math.floor(H*.54)*cell+(i%2?cell*.1:-cell*.1);ctx.fillStyle='#e7d9b8';ctx.beginPath();ctx.ellipse(x,y,cell*.28,cell*.17,-.2,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
- // cottage outside garden corner
- ctx.font=Math.floor(cell*.9)+'px serif';ctx.textAlign='center';ctx.fillText('🏡',ox+cell*1.1,oy-cell*.1);
- // butterflies drifting decoratively
- const tm=Date.now()/1400;ctx.font=Math.floor(cell*.32)+'px serif';ctx.fillText('🦋',ox+cell*(8+Math.sin(tm)*.5),oy+cell*(1.1+Math.cos(tm*.8)*.2));
- ctx.fillText('🐝',ox+cell*(13+Math.sin(tm*.7)*.4),oy+cell*(3+Math.cos(tm)*.3));
+ // stone walkway
+ for(let i=0;i<7;i++){const x=ox+(4+i)*cell,y=oy+Math.floor(H*.58)*cell;ctx.fillStyle='#d9cba9';ctx.beginPath();ctx.ellipse(x,y,cell*.26,cell*.15,-.15,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#c2b28f';ctx.stroke()}
+ // little cottage, butterflies and birds
+ ctx.font=cell*.9+'px serif';ctx.textAlign='center';ctx.fillText('🏡',ox+cell*.8,oy+cell*.0);
+ const tm=Date.now()/1600;ctx.font=cell*.3+'px serif';ctx.fillText('🦋',ox+cell*(7+Math.sin(tm)*.5),oy+cell*(1.1+Math.cos(tm)*.2));ctx.fillText('🐝',ox+cell*(12+Math.sin(tm*.7)*.4),oy+cell*(2+Math.cos(tm)*.3));
 }
-function toast(s){el('toast').textContent=s;el('toast').style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>el('toast').style.opacity=0,1800)}
-function hud(){el('coins').textContent=coins;el('harvest').textContent=harvest;el('day').textContent=day;el('selected').textContent=tool==='plant'?'Семена: '+seeds[seed].name+' '+seeds[seed].emoji:tool==='decorate'?'Украшение: '+decorItems[decor].name:tool==='water'?'Полив: бережно и без спешки':'Сбор урожая';}
-function save(){const data={tiles,coins,harvest,day};try{localStorage.setItem('quietGardenSave',JSON.stringify(data));toast('Сад сохранён 🌷')}catch(e){toast('Не удалось сохранить в этом браузере')}}
-function load(){try{const d=JSON.parse(localStorage.getItem('quietGardenSave'));if(d){for(let y=0;y<H;y++)for(let x=0;x<W;x++)tiles[y][x]=d.tiles?.[y]?.[x]||null;coins=d.coins??25;harvest=d.harvest??0;day=d.day??1}}catch(e){}}
-function shop(){const rows=[];rows.push('<h3>🌱 Семена</h3>');for(const [id,s] of Object.entries(seeds))rows.push('<div class="shoprow"><span>'+s.emoji+' '+s.name+' <small> · '+s.price+' монет</small></span><button class="buy" data-seed="'+id+'">'+(seed===id?'Выбрано':'Выбрать')+'</button></div>');rows.push('<h3 style="margin-top:8px">🪴 Украшения</h3>');for(const [id,d] of Object.entries(decorItems))rows.push('<div class="shoprow"><span>'+d.emoji+' '+d.name+' <small> · '+d.price+' монет</small></span><button class="buy" data-decor="'+id+'">'+(decor===id?'Выбрано':'Выбрать')+'</button></div>');el('shopRows').innerHTML=rows.join('');el('shop').style.display='grid';el('shopRows').querySelectorAll('[data-seed]').forEach(b=>b.onclick=()=>{seed=b.dataset.seed;tool='plant';updateTools();hud();el('shop').style.display='none';toast('Выбраны семена: '+seeds[seed].name)});el('shopRows').querySelectorAll('[data-decor]').forEach(b=>b.onclick=()=>{decor=b.dataset.decor;tool='decorate';updateTools();hud();el('shop').style.display='none';toast('Выбрано украшение: '+decorItems[decor].name)})}
-function updateTools(){document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('active',b.dataset.tool===tool));hud()}
-function act(x,y){if(x<0||y<0||x>=W||y>=H)return;const t=tiles[y][x];
- if(t?.type==='decor'&&t.emoji==='🐈'){toast('Мур-мур! Котик рад вас видеть 💗');return;}
- if(tool==='plant'){if(t){if(t.type==='plot'&&!t.crop){t.crop=seed;t.planted=Date.now();t.watered=false;toast(seeds[seed].name+' посажена 🌱')}else toast('Здесь уже что-то растёт. Выберите свободную грядку.');}else{tiles[y][x]={type:'plot',crop:seed,planted:Date.now(),watered:false};toast('Посадили '+seeds[seed].name+' 🌱')}lastAction={x,y,old:t};}
- else if(tool==='water'){if(t?.type==='plot'&&t.crop){t.watered=true;toast('Капелька воды для '+seeds[t.crop].name+' 💧')}else toast('Сначала посадим здесь что-нибудь.')}
- else if(tool==='harvest'){if(t?.type==='plot'&&t.crop&&(Date.now()-t.planted)/1000>=seeds[t.crop].grow*(t.watered?.7:1)){const c=seeds[t.crop];coins+=c.value;harvest++;tiles[y][x]={type:'plot',crop:null};toast('Спасибо за '+c.name+'! +'+c.value+' монет 🧺');}else if(t?.type==='plot'&&t.crop)toast('Цветок ещё подрастает. Можно вернуться позже 🌱');else toast('На этой грядке пока нечего собирать.')}
- else if(tool==='decorate'){if(t){toast('Это место уже занято.')}else{const d=decorItems[decor];if(coins<d.price){toast('Для этой красоты нужно ещё немного монет.');return}coins-=d.price;tiles[y][x]={type:'decor',emoji:d.emoji,name:d.name};toast(d.name+' теперь украшает сад! ✨')}}
- hud();draw();saveSoon();
-}
-let saveTimer;function saveSoon(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{localStorage.setItem('quietGardenSave',JSON.stringify({tiles,coins,harvest,day}))}catch(e){}},250)}
-canvas.addEventListener('click',e=>{if(!started)return;const x=Math.floor((e.clientX-ox)/cell),y=Math.floor((e.clientY-oy)/cell);act(x,y)});
-document.querySelectorAll('.tool').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;updateTools()});
-el('openShop').onclick=shop;el('closeShop').onclick=()=>el('shop').style.display='none';
-el('openAlbum').onclick=()=>{const planted=tiles.flat().filter(t=>t?.type==='plot'&&t.crop).length,decorated=tiles.flat().filter(t=>t?.type==='decor').length;el('albumText').innerHTML='В вашем саду сейчас:<br>🌱 Растений на грядках: <b>'+planted+'</b><br>🪴 Украшений: <b>'+decorated+'</b><br>🌼 Собрано цветов и урожая: <b>'+harvest+'</b><br><br>Каждый уголок сада создан вами. Здесь можно просто побыть в тишине.';el('album').style.display='grid'};
-el('closeAlbum').onclick=()=>el('album').style.display='none';
-el('save').onclick=save;
-el('catButton').onclick=()=>{let placed=false;for(let y=0;y<H&&!placed;y++)for(let x=0;x<W&&!placed;x++)if(!tiles[y][x]){tiles[y][x]={type:'decor',emoji:'🐈',name:'Котик'};placed=true;toast('Котик пришёл в гости! Нажмите на него 🐾');draw();saveSoon()}if(!placed)toast('Котику уже негде прилечь. Освободите немного места 🌿')};
-el('undo').onclick=()=>{if(!lastAction){toast('Пока нечего отменять.');return}tiles[lastAction.y][lastAction.x]=lastAction.old;lastAction=null;draw();saveSoon();toast('Последнее действие отменено ↶')};
-el('play').onclick=()=>{el('start').style.display='none';started=true;toast('Добро пожаловать домой 🌷')};
-load();hud();resize();window.addEventListener('resize',resize);
-let last=Date.now();function loop(){const now=Date.now();if(now-last>900){draw();last=now}requestAnimationFrame(loop)}loop();
+function toast(s){$('toast').textContent=s;$('toast').style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.opacity=0,1900)}
+function update(){ $('coins').textContent=coins;$('harvest').textContent=harvest }
+function save(){try{localStorage.setItem('quietGardenSave',JSON.stringify({grid,coins,harvest}));toast('Сад сохранён 🌷')}catch(e){toast('Не удалось сохранить в этом браузере')}}
+function load(){try{const d=JSON.parse(localStorage.getItem('quietGardenSave'));if(d){grid=d.grid||grid;coins=d.coins??20;harvest=d.harvest??0}}catch(e){}}
+function clickCell(x,y){if(x<0||y<0||x>=W||y>=H)return;const t=grid[y][x];if(t?.type==='cat'){toast('Мур-мур! Котик рад вас видеть 🐾');return}
+ if(!t){grid[y][x]={type:'crop',kind:seed,planted:Date.now()};toast(seeds[seed].name+' посажена! 🌱')}
+ else if(t.type==='crop'){const s=seeds[t.kind],ready=(Date.now()-t.planted)/1000>=s.time;if(ready){coins+=s.value;harvest++;grid[y][x]=null;toast('Ура! '+s.name+' собрана. Спасибо! 🌸')}else toast('Цветок ещё растёт. Пусть солнышко его согреет ☀️')}
+ else toast('Какое уютное место!');update();draw();saveSoon()}
+let saveTimer;function saveSoon(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{localStorage.setItem('quietGardenSave',JSON.stringify({grid,coins,harvest}))}catch(e){}},300)}
+function openShop(){const rows=Object.entries(seeds).map(([id,s])=>'<div class="shoprow"><span>'+s.emoji+' '+s.name+' · '+s.price+' монет</span><button class="buy" data-id="'+id+'">'+(seed===id?'Выбрано':'Выбрать')+'</button></div>').join('');$('rows').innerHTML=rows;$('shop').style.display='grid';document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{const s=seeds[b.dataset.id];if(s.price>coins){toast('Пока не хватает монет. Ромашки бесплатные 🌼');return}if(b.dataset.id!==seed){coins-=s.price;seed=b.dataset.id}update();$('shop').style.display='none';toast('Теперь сажаем: '+s.name+' '+s.emoji)})}
+canvas.addEventListener('click',e=>{if(started)clickCell(Math.floor((e.clientX-ox)/cell),Math.floor((e.clientY-oy)/cell))});
+$('flowers').onclick=openShop;$('closeShop').onclick=()=>$('shop').style.display='none';$('save').onclick=save;
+$('cat').onclick=()=>{for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!grid[y][x]){grid[y][x]={type:'cat'};draw();saveSoon();toast('Котик устроился в саду! Нажмите на него 🐈');return}toast('Котику нужно немного свободного места 🌿')};
+$('album').onclick=()=>{$('albumText').innerHTML='🌱 Цветов сейчас: <b>'+grid.flat().filter(t=>t?.type==='crop').length+'</b><br>🌸 Собрано: <b>'+harvest+'</b><br>🪙 Монеток: <b>'+coins+'</b><br><br>Какой прекрасный сад вы вырастили!';$('albumModal').style.display='grid'};
+$('closeAlbum').onclick=()=>$('albumModal').style.display='none';$('play').onclick=()=>{$('start').style.display='none';started=true;toast('Добро пожаловать в ваш сад 🌷')};
+load();update();draw();window.addEventListener('resize',draw);let tick=0;function loop(){if(Date.now()-tick>800){draw();tick=Date.now()}requestAnimationFrame(loop)}loop();
 })();
-</script>
-</body></html>
+</script></body></html>

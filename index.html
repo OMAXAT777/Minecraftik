@@ -17,11 +17,11 @@
 <div id="actions"><button id="interact" class="primary">✨ Действие</button><button id="home">🏡 К дому</button></div>
 <button id="newDay" class="panel">🌅 Новый день</button>
 <div id="shop" class="panel" style="display:none;position:fixed;z-index:40;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,92vw);padding:18px;gap:10px;text-align:center"><h2 style="margin:0;color:#668653">🛍️ Лавка для бабушки</h2><p style="margin:0">Укрась сад уютными покупками!</p><button id="buyRose">🌹 Розовый куст — 20 монет</button><button id="buyFeeder">🐦 Красивая кормушка — 25 монет</button><button id="buyLamp">🏮 Садовый фонарик — 30 монет</button><div id="shopMessage">У тебя 0 монет.</div><button id="closeShop" class="primary">Закрыть</button></div>
-<div id="overlay"><div class="dialog panel"><div class="emoji">👵🏻 🌷 🏡</div><h1>Бабушкина уютная жизнь</h1><p>Спокойный 3D-симулятор обычного дня. Ты играешь за бабушку: гуляй по дворику, ухаживай за цветами, навещай уютный дом и занимайся простыми домашними делами.</p><p><b>Управление:</b> WASD или стрелки — ходить, E — взаимодействовать. На телефоне используй стрелки и кнопку действия.</p><button id="start" class="primary">Начать день</button></div></div>
+<div id="overlay"><div class="dialog panel"><div class="emoji">👵🏻 🌷 🏡</div><h1>Бабушкина уютная жизнь</h1><p>Спокойный 3D-симулятор обычного дня. Ты играешь за бабушку: гуляй по дворику, ухаживай за цветами, выращивай овощи и душистые травы, готовь чай и отдыхай в уютном саду.</p><p><b>Управление:</b> WASD или стрелки — ходить, E — взаимодействовать. На телефоне используй стрелки и кнопку действия.</p><button id="start" class="primary">Начать день</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const $=id=>document.getElementById(id);
-let scene,camera,renderer,granny,clock=new THREE.Clock(),started=false,door,wateringCan,flowers=[],apples=[],cat=null,watered=0,appleCount=0,coins=0,teaMade=false,dayMinutes=480,actionAnim=null,doorTarget=0,catTime=0,walkTime=0,move={x:0,z:0},turn=0,actionCooldown=0,taskStep=0,cameraDistance=7,cropState='empty',cropGrowth=0,cropWatered=false,cropPlants=[],purchases={rose:false,feeder:false,lamp:false};
+let scene,camera,renderer,granny,clock=new THREE.Clock(),started=false,door,wateringCan,flowers=[],apples=[],cat=null,watered=0,appleCount=0,coins=0,teaMade=false,dayMinutes=480,actionAnim=null,doorTarget=0,catTime=0,walkTime=0,move={x:0,z:0},turn=0,actionCooldown=0,taskStep=0,cameraDistance=7,cropState='empty',cropGrowth=0,cropWatered=false,cropPlants=[],mintState='empty',mintGrowth=0,mintForTea=false,mintPlants=[],purchases={rose:false,feeder:false,lamp:false};
 const mat=(color,roughness=.92)=>new THREE.MeshStandardMaterial({color,roughness});
 const M={grass:mat(0x75a653),darkGrass:mat(0x4e813f),wood:mat(0x9a704c),wall:mat(0xf1dfbd),roof:mat(0x9c6254),cream:mat(0xffedcf),dress:mat(0x668d78),skin:mat(0xe9b99a),hair:mat(0xaaa69a),shoe:mat(0x594638),leaf:mat(0x56834b),glass: new THREE.MeshStandardMaterial({color:0x9ed3df,roughness:.25})};
 function box(parent,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
@@ -125,6 +125,21 @@ function makeMoneyBed(){
  const signText=box(scene,x,.78,z+1.72,.65,.38,.035,mat(0xf0dfb8));
  return {x,z};
 }
+function makeHerbPatch(){
+ const x=9,z=-5.6,soil=mat(0x806044),wood=mat(0xa77b50),leaf=mat(0x548c48);
+ box(scene,x,.06,z,2.5,.16,2,soil);
+ for(const zz of [z-1.02,z+1.02])box(scene,x,.18,zz,2.65,.24,.14,wood);
+ for(const xx of [x-1.27,x+1.27])box(scene,xx,.18,z,.14,.24,2.1,wood);
+ for(const px of [x-.55,x+.55])for(const pz of [z-.42,z+.42]){
+  const g=new THREE.Group();g.position.set(px,.18,pz);g.visible=false;scene.add(g);
+  for(let i=0;i<5;i++){const a=i*Math.PI*2/5;const l=sphere(g,Math.cos(a)*.16,.22,Math.sin(a)*.16,.16,leaf,1.3,.55,.8);l.rotation.z=-Math.cos(a)*.25;}
+  const bud=sphere(g,0,.42,0,.12,mat(0xf4eee0));const center=sphere(g,0,.43,.015,.055,mat(0xe9c75f));bud.visible=false;center.visible=false;
+  mintPlants.push({group:g,bud,center});
+ }
+ box(scene,x,.65,z+1.35,.8,.55,.12,wood);
+ box(scene,x,.66,z+1.27,.55,.3,.035,mat(0xf0dfb8));
+ return {x,z};
+}
 function makeShopStand(){
  const x=2,z=-7.8;box(scene,x,.65,z,1.8,1.3,.8,M.wood);box(scene,x,1.35,z,.12,.08,1.05,M.cream);box(scene,x,1.55,z,.9,.42,.12,mat(0xe8d8b8));
  sphere(scene,x-.55,1.05,z+.42,.18,mat(0xd46f79));sphere(scene,x,1.05,z+.42,.18,mat(0xe4b84f));sphere(scene,x+.55,1.05,z+.42,.18,mat(0x82a8c8));
@@ -148,7 +163,7 @@ function setup(){
  camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,180);
  scene.add(new THREE.HemisphereLight(0xfff4dc,0x59744a,2));
  const sun=new THREE.DirectionalLight(0xffe6bf,2.1);sun.position.set(-15,25,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
- makeGarden();makeGardenDecor();makeMoneyBed();makeShopStand();makeHouse();makeInteriorHint();makeCat();makeGranny();
+ makeGarden();makeGardenDecor();makeMoneyBed();makeHerbPatch();makeShopStand();makeHouse();makeInteriorHint();makeCat();makeGranny();
  // clouds and distant soft hills
  for(let i=0;i<7;i++){const hill=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),mat(0x8eae77));hill.position.set((i-3)*18,-2,-32-Math.random()*12);hill.scale.set(12,5,8);scene.add(hill)}
  camera.position.set(0,5,12);camera.lookAt(granny.position);
@@ -159,11 +174,30 @@ function playAction(type){actionAnim={type,time:0,duration:type==='tea'?2.4:1.35
 function interact(){
  if(!started||actionCooldown>0)return;actionCooldown=.35;const p=granny.position;const near=(x,z,r=2.3)=>Math.hypot(p.x-x,p.z-z)<r;
  if(near(2,-7.8,2.5)){$('shop').style.display='grid';$('shopMessage').textContent='У тебя '+coins+' монет. Выбери украшение для сада.';return;}
+ if(near(9,-5.6,2.15)){
+  if(mintState==='empty'){
+   mintState='growing';mintGrowth=0;playAction('water');
+   setTask('🌿 Ты посадила мяту и ромашку. Через 12 секунд можно будет собрать душистые травы.');
+  }else if(mintState==='growing'){
+   setTask('🌱 Зелень подрастает. Загляни сюда чуть позже!');
+  }else{
+   playAction('pick');mintState='empty';mintGrowth=0;mintForTea=true;coins+=8;
+   mintPlants.forEach(p=>{p.group.visible=false;p.bud.visible=false;p.center.visible=false;});
+   updateInventory();setTask('🌼 Душистые травы собраны! +8 монет. Часть мяты можно заварить за чайным столиком.');
+  }
+  return;
+ }
  if(near(5.5,-4.2,2.7)){
   if(cropState==='empty'){
    cropState='growing';cropGrowth=0;cropWatered=false;playAction('water');
    setTask('🌱 Семена посажены! Когда ростки появятся, полей грядку ещё раз — урожай будет ценнее.');
-  }else if(cropState==='growing'){
+  }else if(mintState==='growing'){
+  mintGrowth=Math.min(12,mintGrowth+dt);
+  const progress=mintGrowth/12;
+  mintPlants.forEach((p,i)=>{p.group.visible=true;p.group.scale.setScalar(.35+progress*.65);p.bud.visible=progress>=.8;p.center.visible=progress>=.8;});
+  if(mintGrowth>=12){mintState='ready';setTask('🌼 Мята и ромашка созрели! Собери душистые травы у маленькой грядки.');}
+ }
+ if(cropState==='growing'){
    if(!cropWatered){cropWatered=true;cropGrowth=Math.min(18,cropGrowth+5);playAction('water');setTask('💦 Ты полила грядку! Овощи растут быстрее, а за урожай дадут 20 монет вместо 15.');}
    else setTask('🌿 Грядка уже полита. Дай овощам ещё немного подрасти!');
   }else{
@@ -179,7 +213,7 @@ function interact(){
  if(flower){playAction('water');flower.watered=true;flower.mesh.material=mat(0x72b95b);watered++;setTask('💧 Цветок полит! Ухаживай за садом: '+watered+'/16.');updateInventory();return}
  if(near(-1.7,-3.2,2.4)){playAction('pet');setTask('🐈 Кошка Мурка довольно мурлычет. Ты её погладила.');cat.rotation.y+=.4;return}
  if(near(-5,-5.1,2.4)){doorTarget=doorTarget===0?-.8:0;playAction('door');setTask(doorTarget!==0?'🚪 Ты открываешь дверь.':'🚪 Ты закрываешь дверь.');return}
- if(near(-5,-7.2,2.3)){playAction('tea');if(!teaMade){teaMade=true;setTask('🫖 Чай готов! Можно немного отдохнуть.')}else setTask('☕ Чай уже выпит. Пора снова в сад.');return}
+ if(near(-5,-7.2,2.3)){playAction('tea');if(!teaMade){teaMade=true;if(mintForTea){mintForTea=false;setTask('🍵 Готов мятный чай с ромашкой! Самое время спокойно отдохнуть.')}else setTask('🫖 Чай готов! Можно немного отдохнуть.')}else setTask('☕ Чай уже выпит. Пора снова в сад.');return}
  setTask('🔎 Подойди ближе к цветам, яблокам, кошке, двери или столу и нажми «Действие».');
 }
 function update(dt){
@@ -246,8 +280,8 @@ for(const [id,x,z,t] of [['up',0,1,0],['down',0,-1,0],['left',0,0,1],['right',0,
 $('interact').addEventListener('click',interact);
  $('closeShop').onclick=()=>$('shop').style.display='none';
  $('buyRose').onclick=()=>buy('rose',20,'Розовый куст');$('buyFeeder').onclick=()=>buy('feeder',25,'Кормушка');$('buyLamp').onclick=()=>buy('lamp',30,'Садовый фонарик');$('home').addEventListener('click',()=>{if(!granny)return;granny.position.set(-5,0,-1);granny.rotation.y=Math.PI;setTask('🏡 Ты вернулась к дому. Рядом стол для чаепития, а во дворе гуляет Мурка.')});
-$('newDay').onclick=()=>{watered=0;appleCount=0;teaMade=false;dayMinutes=480;flowers.forEach((f,i)=>{f.watered=false;f.mesh.material=mat([0xe9a4ad,0xf2d46f,0xf5eee0,0xbda6dc][i%4]);});apples.forEach(a=>{a.taken=false;a.mesh.visible=true;});cropState='empty';cropGrowth=0;cropWatered=false;cropPlants.forEach(p=>{p.group.visible=false;p.fruit.visible=false;});updateInventory();setTask('🌅 Начался новый день! Снова можно собирать яблоки, поливать цветы, выращивать овощи и готовить чай.');};
-$('start').addEventListener('click',()=>{$('overlay').style.display='none';started=true;setTask('🌷 Дела на сегодня: полей цветы, собери яблоки, погладь Мурку, приготовь чай и выращивай овощи на грядке: повторно поливай ростки, чтобы ускорить рост и получить больше монет.');updateInventory();});
+$('newDay').onclick=()=>{watered=0;appleCount=0;teaMade=false;dayMinutes=480;flowers.forEach((f,i)=>{f.watered=false;f.mesh.material=mat([0xe9a4ad,0xf2d46f,0xf5eee0,0xbda6dc][i%4]);});apples.forEach(a=>{a.taken=false;a.mesh.visible=true;});cropState='empty';cropGrowth=0;cropWatered=false;mintState='empty';mintGrowth=0;mintForTea=false;mintPlants.forEach(p=>{p.group.visible=false;p.bud.visible=false;p.center.visible=false;});cropPlants.forEach(p=>{p.group.visible=false;p.fruit.visible=false;});updateInventory();setTask('🌅 Начался новый день! Снова можно собирать яблоки, поливать цветы, выращивать овощи и готовить чай.');};
+$('start').addEventListener('click',()=>{$('overlay').style.display='none';started=true;setTask('🌷 Дела на сегодня: полей цветы, собери яблоки, погладь Мурку, приготовь чай и выращивай овощи и душистую мяту с ромашкой; собранные травы можно заварить в чай.');updateInventory();});
 window.addEventListener('resize',()=>{if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 setup();loop();
 </script></body></html>

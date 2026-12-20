@@ -8,6 +8,7 @@
 #actions{position:fixed;right:10px;bottom:15px;display:grid;gap:8px}#newDay{position:fixed;z-index:30;top:122px;right:10px;pointer-events:auto;border:2px solid #f4e7ca}button{border:2px solid #f4e7ca;border-radius:16px;padding:12px 15px;background:linear-gradient(#fff9e9,#f2e3c4);color:#62523b;font:800 15px system-ui;box-shadow:0 3px 0 #d5c29d;touch-action:none}button:active{transform:translateY(2px);box-shadow:none}button.primary{background:linear-gradient(#8eaf72,#6e9657);border-color:#b9d1a2;color:white}
 #move{position:fixed;left:12px;bottom:14px;display:grid;grid-template-columns:58px 58px 58px;grid-template-rows:52px 52px;gap:5px}#move button{font-size:22px;padding:5px}#up{grid-column:2;grid-row:1}#left{grid-column:1;grid-row:2}#down{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}
 #overlay{position:fixed;inset:0;display:grid;place-items:center;padding:14px;background:#50654d66;backdrop-filter:blur(4px);z-index:5}.dialog{width:min(570px,95vw);padding:clamp(22px,4vw,34px);display:grid;gap:14px;text-align:center}.dialog h1{font-size:clamp(29px,6vw,46px);line-height:1.05;margin:0;color:#668653}.dialog p{font-size:16px;line-height:1.5;margin:0}.dialog .emoji{font-size:58px}
+#cropGame{display:none;position:fixed;z-index:60;left:50%;top:50%;transform:translate(-50%,-50%);width:min(390px,92vw);padding:20px;gap:12px;text-align:center}#cropGame h2{margin:0;color:#668653}#cropProgress{height:13px;border-radius:20px;background:#e4d8bd;overflow:hidden}#cropBar{height:100%;width:0;background:#83a968;transition:width .25s}#cropStatus{font-size:14px;line-height:1.45}#cropGame button{width:100%}
 @media(max-width:600px){#hud{top:5px;left:5px;right:5px;padding:7px 9px}#task{top:62px;left:5px;padding:7px 9px;font-size:12px}#move{left:6px;bottom:7px;grid-template-columns:49px 49px 49px;grid-template-rows:47px 47px;gap:3px}#actions{right:6px;bottom:7px}#newDay{top:112px;right:6px}button{padding:10px 11px;font-size:13px}}
 </style></head><body>
 <canvas id="world"></canvas>
@@ -17,6 +18,7 @@
 <div id="actions"><button id="interact" class="primary">✨ Действие</button><button id="home">🏡 К дому</button></div>
 <button id="newDay" class="panel">🌅 Новый день</button>
 <div id="shop" class="panel" style="display:none;position:fixed;z-index:40;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,92vw);padding:18px;gap:10px;text-align:center"><h2 style="margin:0;color:#668653">🛍️ Лавка для бабушки</h2><p style="margin:0">Укрась сад уютными покупками!</p><button id="buyRose">🌹 Розовый куст — 20 монет</button><button id="buyFeeder">🐦 Красивая кормушка — 25 монет</button><button id="buyLamp">🏮 Садовый фонарик — 30 монет</button><div id="shopMessage">У тебя 0 монет.</div><button id="closeShop" class="primary">Закрыть</button></div>
+<div id="cropGame" class="panel"><h2>🌱 Мини-игра: своя грядка</h2><div id="cropStatus">Подготовь землю для посадки.</div><div id="cropProgress"><div id="cropBar"></div></div><button id="cropDo" class="primary">Подготовить почву</button><button id="cropClose">Закрыть</button></div>
 <div id="overlay"><div class="dialog panel"><div class="emoji">👵🏻 🌷 🏡</div><h1>Бабушкина уютная жизнь</h1><p>Спокойный 3D-симулятор обычного дня. Ты играешь за бабушку: гуляй по дворику, ухаживай за цветами, выращивай овощи и душистые травы, готовь чай и отдыхай в уютном саду.</p><p><b>Управление:</b> WASD или стрелки — ходить, E — взаимодействовать. На телефоне используй стрелки и кнопку действия.</p><button id="start" class="primary">Начать день</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -177,6 +179,27 @@ function setup(){
 function setTask(t){$('task').textContent=t}
 function updateInventory(){$('inventory').textContent='🧺 '+appleCount+'/5 яблок · 💧 '+watered+'/16 · 💰 '+coins}
 function playAction(type){actionAnim={type,time:0,duration:type==='tea'?2.4:1.35};}
+function renderCropGame(){
+ const status=$('cropStatus'),btn=$('cropDo'),bar=$('cropBar');
+ if(cropState==='empty'){status.textContent='Шаг 1 из 4. Разрыхли землю и подготовь бороздки.';btn.textContent='🪴 Подготовить почву';bar.style.width='0%';btn.disabled=false;}
+ else if(cropState==='tilled'){status.textContent='Шаг 2 из 4. Земля готова! Посади семена в бороздки.';btn.textContent='🌰 Посеять семена';bar.style.width='12%';btn.disabled=false;}
+ else if(cropState==='growing'){status.textContent='Шаг 3 из 4. Семена посеяны. '+(cropWatered?'Грядка полита. ':'Не забудь полить! ')+'Рост: '+Math.floor(cropGrowth/18*100)+'%';btn.textContent=cropWatered?'🌱 Растения растут…':'💧 Полить грядку';bar.style.width=(cropGrowth/18*100)+'%';btn.disabled=cropWatered;}
+ else{status.textContent='Шаг 4 из 4. Урожай созрел! Собери овощи и получи '+(cropWatered?20:15)+' монет.';btn.textContent='🧺 Собрать урожай';bar.style.width='100%';btn.disabled=false;}
+}
+function cropAction(){
+ if(cropState==='empty'){
+  cropState='tilled';cropFurrows.forEach(f=>f.visible=true);playAction('water');setTask('🪴 Земля подготовлена. Теперь посей семена в мини-игре!');
+ }else if(cropState==='tilled'){
+  cropState='growing';cropGrowth=0;cropWatered=false;cropSeeds.forEach(seed=>seed.visible=true);playAction('water');setTask('🌰 Семена посеяны! Теперь можно полить грядку.');
+ }else if(cropState==='growing'&&!cropWatered){
+  cropWatered=true;cropGrowth=Math.min(18,cropGrowth+5);playAction('water');setTask('💦 Грядка полита! Урожай будет стоить 20 монет.');
+ }else if(cropState==='ready'){
+  const earned=cropWatered?20:15;playAction('pick');coins+=earned;cropState='empty';cropGrowth=0;cropWatered=false;
+  cropPlants.forEach(p=>{p.group.visible=false;p.fruit.visible=false;});cropFurrows.forEach(f=>f.visible=false);cropSeeds.forEach(seed=>seed.visible=false);
+  updateInventory();setTask('🪙 Урожай собран! +'+earned+' монет. Можно снова подготовить грядку.');
+ }
+ renderCropGame();
+}
 function interact(){
  if(!started||actionCooldown>0)return;actionCooldown=.35;const p=granny.position;const near=(x,z,r=2.3)=>Math.hypot(p.x-x,p.z-z)<r;
  if(near(2,-7.8,2.5)){$('shop').style.display='grid';$('shopMessage').textContent='У тебя '+coins+' монет. Выбери украшение для сада.';return;}
@@ -193,26 +216,7 @@ function interact(){
   }
   return;
  }
- if(near(5.5,-4.2,2.7)){
-  if(cropState==='empty'){
-   cropState='growing';cropGrowth=0;cropWatered=false;playAction('water');
-   setTask('🌱 Семена посажены! Когда ростки появятся, полей грядку ещё раз — урожай будет ценнее.');
-  }else if(mintState==='growing'){
-  mintGrowth=Math.min(12,mintGrowth+dt);
-  const progress=mintGrowth/12;
-  mintPlants.forEach((p,i)=>{p.group.visible=true;p.group.scale.setScalar(.35+progress*.65);p.bud.visible=progress>=.8;p.center.visible=progress>=.8;});
-  if(mintGrowth>=12){mintState='ready';setTask('🌼 Мята и ромашка созрели! Собери душистые травы у маленькой грядки.');}
- }
- if(cropState==='growing'){
-   if(!cropWatered){cropWatered=true;cropGrowth=Math.min(18,cropGrowth+5);playAction('water');setTask('💦 Ты полила грядку! Овощи растут быстрее, а за урожай дадут 20 монет вместо 15.');}
-   else setTask('🌿 Грядка уже полита. Дай овощам ещё немного подрасти!');
-  }else{
-   playAction('pick');coins+=cropWatered?20:15;const earned=cropWatered?20:15;cropState='empty';cropGrowth=0;cropWatered=false;
-   cropPlants.forEach(p=>{p.group.visible=false;p.fruit.visible=false;});cropFurrows.forEach(f=>f.visible=false);cropSeeds.forEach(seed=>seed.visible=false);
-   updateInventory();setTask('🪙 Урожай продан на рынке! Ты заработала '+earned+' монет. Посади новые семена.');
-  }
-  return;
- }
+ if(near(5.5,-4.2,2.7)){$('cropGame').style.display='grid';renderCropGame();return;}
  const apple=apples.find(a=>!a.taken&&near(a.x,a.z,1.8));
  if(apple){playAction('pick');apple.taken=true;apple.mesh.visible=false;appleCount++;setTask('🍎 Яблоко в корзине! Собрано: '+appleCount+'/5.');updateInventory();return}
  const flower=flowers.find(f=>!f.watered&&near(f.x,f.z,1.9));
@@ -229,11 +233,14 @@ function update(dt){
   cropSeeds.forEach(seed=>{seed.visible=cropGrowth<2.5;});
   cropGrowth=Math.min(18,cropGrowth+dt);
   const progress=cropGrowth/18;
-  cropPlants.forEach((p,i)=>{
-   p.group.visible=true;p.group.scale.y=.12+progress*.88;
-   p.fruit.visible=progress>=.72;
-  });
-  if(cropGrowth>=18){cropState='ready';setTask('🥕 Овощи созрели! Собери урожай: '+(cropWatered?20:15)+' монет.');}
+  cropPlants.forEach(p=>{p.group.visible=true;p.group.scale.y=.12+progress*.88;p.fruit.visible=progress>=.72;});
+  if(cropGrowth>=18){cropState='ready';setTask('🥕 Овощи созрели! Открой окошко грядки и собери урожай.');}
+  if($('cropGame').style.display!=='none')renderCropGame();
+ }
+ if(mintState==='growing'){
+  mintGrowth=Math.min(12,mintGrowth+dt);const progress=mintGrowth/12;
+  mintPlants.forEach(p=>{p.group.visible=true;p.group.scale.setScalar(.35+progress*.65);p.bud.visible=progress>=.8;p.center.visible=progress>=.8;});
+  if(mintGrowth>=12){mintState='ready';setTask('🌼 Мята и ромашка созрели! Собери душистые травы у маленькой грядки.');}
  }
  door.rotation.y=THREE.MathUtils.damp(door.rotation.y,doorTarget,5,dt);
  catTime+=dt;if(cat){cat.position.y=.035+Math.sin(catTime*3)*.035;cat.rotation.y=Math.sin(catTime*.8)*.12;}
@@ -284,6 +291,7 @@ function key(e,v){const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowle
 window.addEventListener('wheel',e=>{if(!started)return;e.preventDefault();cameraDistance=THREE.MathUtils.clamp(cameraDistance+Math.sign(e.deltaY)*.8,3.5,13);},{passive:false});
 window.addEventListener('keydown',e=>key(e,true));window.addEventListener('keyup',e=>key(e,false));
 for(const [id,x,z,t] of [['up',0,1,0],['down',0,-1,0],['left',0,0,1],['right',0,0,-1]]){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();if(t)turn=t;else move={x,z};b.setPointerCapture(e.pointerId)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{if(t===0&&move.x===x&&move.z===z)move={x:0,z:0};if(t&&turn===t)turn=0})}
+$('cropDo').addEventListener('click',cropAction);$('cropClose').addEventListener('click',()=>$('cropGame').style.display='none');
 $('interact').addEventListener('click',interact);
  $('closeShop').onclick=()=>$('shop').style.display='none';
  $('buyRose').onclick=()=>buy('rose',20,'Розовый куст');$('buyFeeder').onclick=()=>buy('feeder',25,'Кормушка');$('buyLamp').onclick=()=>buy('lamp',30,'Садовый фонарик');$('home').addEventListener('click',()=>{if(!granny)return;granny.position.set(-5,0,-1);granny.rotation.y=Math.PI;setTask('🏡 Ты вернулась к дому. Рядом стол для чаепития, а во дворе гуляет Мурка.')});

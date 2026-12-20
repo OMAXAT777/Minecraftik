@@ -1,130 +1,64 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Тихий сад</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#e9d8b7"><title>Бабушкины путешествия</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#d7c99e;color:#554633;font-family:Georgia,serif}#game{width:100vw;height:100vh;display:block}
-.panel{background:#fffaf0f2;border:1px solid #c9b99b;border-radius:20px;box-shadow:0 8px 28px #435a3425}
-#top{position:fixed;left:18px;top:16px;padding:15px 22px;display:flex;align-items:center;gap:22px}#top strong{font-size:28px;color:#687b43}#top span{font:700 20px system-ui;color:#756b58}
-#side{position:fixed;left:18px;bottom:94px;width:min(390px,calc(100vw - 36px));padding:18px;display:grid;gap:12px;max-height:calc(100vh - 130px);overflow:auto}h3{font-size:23px;margin:0;color:#687b43}.hint{font:18px/1.55 system-ui;color:#73766f}
-button{font:700 18px system-ui;cursor:pointer;border:0;border-radius:18px;padding:17px;background:#f4dfaa;color:#665333;box-shadow:0 3px 0 #d6bd80}button.primary{background:#78934f;color:white;box-shadow:0 3px 0 #526d35}button:active{transform:translateY(2px);box-shadow:none}
-#bottom{position:fixed;bottom:16px;right:18px;display:flex;gap:12px;padding:12px}
-#toast{position:fixed;top:105px;left:50%;transform:translateX(-50%);padding:16px 25px;opacity:0;transition:opacity .45s;font:700 19px system-ui;pointer-events:none}
-#shop,#albumModal,#start{position:fixed;inset:0;display:none;place-items:center;background:#263b2b70;z-index:5}.modal{width:min(560px,94vw);max-height:88vh;overflow:auto;padding:30px;display:grid;gap:18px;font-size:20px}.shoprow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;background:#f1efd9;border-radius:16px;font:20px system-ui}.buy{padding:9px 12px;background:#78934f;color:white;box-shadow:none}
-#start{display:grid;background:linear-gradient(#e9d9b8ee,#f5e8d5f2);z-index:8}#intro{width:min(680px,94vw);padding:38px;text-align:center}#intro .flowers{font-size:76px}#intro h1{font-size:clamp(38px,7vw,60px);margin:8px;color:#496d83}#intro p{font:21px/1.7 system-ui;color:#68747b}
-@media(max-width:760px){
- #top{left:8px;top:8px;padding:10px 12px;gap:12px}
- #top strong{font-size:19px}#top span{font-size:15px}
- #side{left:8px;bottom:82px;width:min(330px,calc(100vw - 16px));padding:10px;gap:6px;max-height:62vh;overflow:auto}\n #side button{font-size:15px;padding:10px}
- h3{font-size:19px}.hint{font-size:15px}
- button{font-size:17px;padding:13px}
- #bottom{bottom:8px;right:8px;gap:6px;padding:7px}
- #bottom button{font-size:14px;padding:12px}
- #intro{padding:22px}#intro p{font-size:17px}
-}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#d9e8c5;color:#514b3c;font-family:system-ui,-apple-system,sans-serif;touch-action:manipulation}button{font:700 19px system-ui;border:0;border-radius:20px;padding:15px 20px;background:#fff2d6;color:#51452f;box-shadow:0 4px 0 #c9b58e;cursor:pointer;touch-action:manipulation}button:active{transform:translateY(2px);box-shadow:0 1px 0 #c9b58e}button.primary{background:#668b4f;color:white;box-shadow:0 4px 0 #486c37}button:focus-visible{outline:4px solid #e4a83b;outline-offset:3px}
+#scene{display:block;width:100vw;height:100vh} .panel{background:#fffaf0f2;border:2px solid #d5c49e;border-radius:22px;box-shadow:0 7px 25px #344c2530}
+#header{position:fixed;top:12px;left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;pointer-events:none}#header strong{font-size:clamp(18px,3vw,27px);color:#4d7041}#header span{font-size:clamp(13px,2.2vw,17px);font-weight:700}
+#help{position:fixed;left:12px;top:82px;padding:12px 16px;max-width:min(390px,calc(100vw - 24px));font-size:16px;line-height:1.4}
+#controls{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:10px 12px}
+#controls button{min-width:76px;min-height:66px;font-size:26px;padding:10px 17px}#controls .go{min-width:112px;background:#668b4f;color:#fff;box-shadow:0 4px 0 #486c37;font-size:19px}
+#menu{position:fixed;right:12px;top:82px;display:grid;gap:9px;padding:10px}#menu button{font-size:16px;padding:12px 15px}
+#overlay{position:fixed;inset:0;display:grid;place-items:center;background:#40583a70;padding:14px;z-index:5}.dialog{width:min(650px,96vw);max-height:92vh;overflow:auto;padding:clamp(20px,4vw,36px);text-align:center;display:grid;gap:15px}.dialog h1{font-size:clamp(32px,6vw,52px);line-height:1.1;margin:0;color:#557745}.dialog p{font-size:18px;line-height:1.55;margin:0;color:#5d5a4e}.carChoices,.routeChoices{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}.choice{border:3px solid transparent;padding:10px 14px}.choice.selected{border-color:#688e50;background:#e8f0db}.routeChoices button{font-size:16px}.small{font-size:14px!important}
+@media(max-width:700px){#header{top:7px;left:7px;right:7px;padding:8px 10px}#help{top:66px;left:7px;padding:8px 11px;font-size:13px;max-width:230px}#menu{top:66px;right:7px;gap:5px;padding:6px}#menu button{font-size:13px;padding:9px 10px}#controls{bottom:8px;gap:7px;padding:7px}#controls button{min-width:62px;min-height:61px;font-size:23px;padding:8px 12px}#controls .go{min-width:86px;font-size:16px}}
 </style></head><body>
-<canvas id="game"></canvas>
-<div id="top" class="panel"><strong>🌿 Тихий сад</strong><span>🪙 <b id="coins">20</b></span><span>🌸 <b id="harvest">0</b></span></div>
-<aside id="side" class="panel"><h3>Добро пожаловать!</h3><div class="hint">1. Нажмите «Выбрать цветы» и выберите ромашку. 2. Нажмите на пустую травку. 3. Подождите, пока цветок вырастет, и нажмите на него, чтобы собрать.</div><button class="primary" id="flowers">🌷 Выбрать цветы (55 видов)</button><button id="water">💧 Полить цветок</button><button id="rain">🌧️ Волшебный дождик</button><button id="fertilizer">✨ Удобрить цветок</button><button id="bouquet">💐 Собрать букеты</button><button id="decor">🪴 Украшение сада</button><button id="cat">🐈 Позвать котика</button><div class="hint">Цветам некуда спешить. Можно просто любоваться садом.</div></aside>
-<div id="bottom" class="panel"><button id="save">💾 Сохранить</button><button id="album">📖 Альбом сада</button></div><div id="toast" class="panel"></div>
-<div id="shop"><div class="modal panel"><h2 style="margin:0">🌼 Какие цветы посадим?</h2><div class="hint">Выберите любимые семена. Первые ромашки бесплатные.</div><div id="rows"></div><button id="closeShop">Готово</button></div></div>
-<div id="albumModal"><div class="modal panel"><h2>📖 Альбом сада</h2><div id="albumText" class="hint"></div><button id="closeAlbum">Закрыть</button></div></div>
-<div id="start"><div id="intro" class="panel"><div class="flowers">🌷 🌼 🦋</div><h1>Тихий сад</h1><p>Спокойный сад для отдыха. Здесь нет проигрыша и спешки.</p><p><b>Как играть:</b> нажмите на «Начать», затем на «Выбрать цветы». Выберите ромашку и нажмите на свободную травку. Когда цветок полностью вырастет, нажмите на него, чтобы собрать.</p><button class="primary" id="play">Войти в сад</button></div></div>
+<canvas id="scene"></canvas>
+<div id="header" class="panel"><strong>🚗 Бабушкины путешествия</strong><span id="place">🌼 Цветочная долина</span><span id="distance">🌞 Хорошая дорога</span></div>
+<div id="help" class="panel">Машинка едет по красивой дороге. Нажимайте ◀ и ▶, чтобы мягко поворачивать. «Ехать» — движение, «Стоп» — остановка.</div>
+<div id="menu"><button id="routes">🗺️ Места</button><button id="cars">🚙 Машинки</button><button id="home">⌂ Домой</button></div>
+<div id="controls" class="panel"><button id="left" aria-label="Повернуть влево">◀</button><button class="go" id="drive">▶ ЕХАТЬ</button><button id="right" aria-label="Повернуть вправо">▶</button></div>
+<div id="overlay"><div class="dialog panel" id="welcome"><div style="font-size:64px">🚗 🌷 🦋</div><h1>Бабушкины путешествия</h1><p>Спокойные прогулки на машинке по цветочным полям, уютным деревням и берегу озера.</p><p>Здесь нет гонок на время, аварий и проигрышей. Можно ехать в своём темпе, останавливаться и любоваться пейзажами.</p><div class="routeChoices"><button class="choice selected" data-route="meadow">🌼 Цветочная долина</button><button class="choice" data-route="lake">🌊 Тихое озеро</button><button class="choice" data-route="village">🏡 Уютная деревня</button></div><div class="carChoices"><button class="choice selected" data-car="red">🚗 Красная</button><button class="choice" data-car="blue">🚙 Голубая</button><button class="choice" data-car="green">🚕 Зелёная</button><button class="choice" data-car="yellow">🚘 Жёлтая</button></div><button class="primary" id="start">Начать прогулку</button><p class="small">Управление также работает клавишами ← и →. На телефоне нажимайте большие экранные кнопки.</p></div></div>
 <script>
-(()=>{
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),W=10,H=7;
-let grid=Array.from({length:H},()=>Array(W).fill(null)),coins=20,harvest=0,bouquets=0,seed='daisy',started=false,cell=48,ox=0,oy=0,last=0,action='plant',decorIndex=0;const decorations=['🪴','🪷','🪨','🏮','🪺','🍄'];
-const seeds={daisy:{name:'Ромашка',emoji:'🌼',price:0,time:18,value:3,color:'#fff5d8'},tulip:{name:'Тюльпан',emoji:'🌷',price:4,time:25,value:5,color:'#f3d58b'},rose:{name:'Роза',emoji:'🌹',price:7,time:32,value:7,color:'#c97855'},sun:{name:'Подсолнух',emoji:'🌻',price:6,time:28,value:6,color:'#f4bd45'},lavender:{name:'Лаванда',emoji:'🪻',price:5,time:26,value:5,color:'#a58ac5'}};const extraFlowers=[{"id":"cornflower","name":"Василёк","emoji":"💠","color":"#5278c9","petals":9,"price":5,"time":22,"value":5},{"id":"poppy","name":"Мак","emoji":"🌺","color":"#d94b43","petals":7,"price":7,"time":25,"value":6},{"id":"peony","name":"Пион","emoji":"🌸","color":"#ed9cae","petals":12,"price":9,"time":28,"value":7},{"id":"iris","name":"Ирис","emoji":"🪻","color":"#7771bd","petals":6,"price":11,"time":31,"value":8},{"id":"orchid","name":"Орхидея","emoji":"🏵️","color":"#d78bbd","petals":6,"price":13,"time":34,"value":9},{"id":"chamomile","name":"Ромашка полевая","emoji":"🌼","color":"#fff1c9","petals":10,"price":15,"time":37,"value":10},{"id":"chrysanthemum","name":"Хризантема","emoji":"🌼","color":"#e9a94c","petals":16,"price":17,"time":22,"value":11},{"id":"dahlia","name":"Георгин","emoji":"🌺","color":"#b95a87","petals":14,"price":5,"time":25,"value":12},{"id":"lily","name":"Лилия","emoji":"🤍","color":"#f4e9dc","petals":6,"price":7,"time":28,"value":5},{"id":"hibiscus","name":"Гибискус","emoji":"🌺","color":"#d84c70","petals":5,"price":9,"time":31,"value":6},{"id":"violet","name":"Фиалка","emoji":"💜","color":"#9270b5","petals":5,"price":11,"time":34,"value":7},{"id":"forget","name":"Незабудка","emoji":"🩵","color":"#77a9d8","petals":5,"price":13,"time":37,"value":8},{"id":"aster","name":"Астра","emoji":"🌼","color":"#a68acb","petals":12,"price":15,"time":22,"value":9},{"id":"zinnia","name":"Цинния","emoji":"🌺","color":"#e66b54","petals":10,"price":17,"time":25,"value":10},{"id":"cosmos","name":"Космея","emoji":"🌸","color":"#e8a4c0","petals":8,"price":5,"time":28,"value":11},{"id":"snapdragon","name":"Львиный зев","emoji":"🌷","color":"#d96f77","petals":7,"price":7,"time":31,"value":12},{"id":"hyacinth","name":"Гиацинт","emoji":"🪻","color":"#9b76b9","petals":9,"price":9,"time":34,"value":5},{"id":"crocus","name":"Крокус","emoji":"🌷","color":"#a98bd1","petals":6,"price":11,"time":37,"value":6},{"id":"snowdrop","name":"Подснежник","emoji":"🤍","color":"#e8eee8","petals":3,"price":13,"time":22,"value":7},{"id":"anemone","name":"Анемона","emoji":"🌺","color":"#bd5d75","petals":8,"price":15,"time":25,"value":8},{"id":"ranunculus","name":"Лютик","emoji":"🌼","color":"#f0bd42","petals":10,"price":17,"time":28,"value":9},{"id":"primrose","name":"Примула","emoji":"🌼","color":"#f2c65d","petals":6,"price":5,"time":31,"value":10},{"id":"gardenia","name":"Гардения","emoji":"🤍","color":"#f5eee0","petals":8,"price":7,"time":34,"value":11},{"id":"camellia","name":"Камелия","emoji":"🌸","color":"#e68b9c","petals":9,"price":9,"time":37,"value":12},{"id":"magnolia","name":"Магнолия","emoji":"🌸","color":"#edc3cb","petals":9,"price":11,"time":22,"value":5},{"id":"freesia","name":"Фрезия","emoji":"🌼","color":"#f2d26c","petals":7,"price":13,"time":25,"value":6},{"id":"delphinium","name":"Дельфиниум","emoji":"💠","color":"#648bd1","petals":8,"price":15,"time":28,"value":7},{"id":"verbena","name":"Вербена","emoji":"🌺","color":"#a879bb","petals":5,"price":17,"time":31,"value":8},{"id":"begonia","name":"Бегония","emoji":"🌸","color":"#e48a8b","petals":7,"price":5,"time":34,"value":9},{"id":"geranium","name":"Герань","emoji":"🌺","color":"#d65b69","petals":6,"price":7,"time":37,"value":10},{"id":"pansy","name":"Анютины глазки","emoji":"🌼","color":"#9273b5","petals":5,"price":9,"time":22,"value":11},{"id":"bluebell","name":"Колокольчик","emoji":"🩵","color":"#7c9bd0","petals":6,"price":11,"time":25,"value":12},{"id":"heather","name":"Вереск","emoji":"🪻","color":"#9c7aa8","petals":7,"price":13,"time":28,"value":5},{"id":"edelweiss","name":"Эдельвейс","emoji":"🤍","color":"#e9e3d3","petals":8,"price":15,"time":31,"value":6},{"id":"gladiolus","name":"Гладиолус","emoji":"🌷","color":"#d9788c","petals":8,"price":17,"time":34,"value":7},{"id":"tigerlily","name":"Лилия тигровая","emoji":"🌺","color":"#e77d42","petals":6,"price":5,"time":37,"value":8},{"id":"lotus","name":"Лотос","emoji":"🪷","color":"#e9a6bd","petals":10,"price":7,"time":22,"value":9},{"id":"passion","name":"Пассифлора","emoji":"💜","color":"#8b72b5","petals":10,"price":9,"time":25,"value":10},{"id":"plumeria","name":"Плюмерия","emoji":"🌸","color":"#f0c77c","petals":5,"price":11,"time":28,"value":11},{"id":"tiare","name":"Тиаре","emoji":"🤍","color":"#f3e7d2","petals":6,"price":13,"time":31,"value":12},{"id":"stock","name":"Маттиола","emoji":"🌷","color":"#c78baa","petals":8,"price":15,"time":34,"value":5},{"id":"sweetpea","name":"Душистый горошек","emoji":"🌸","color":"#dba2c3","petals":6,"price":17,"time":37,"value":6},{"id":"phlox","name":"Флокс","emoji":"🌺","color":"#d77d9a","petals":8,"price":5,"time":22,"value":7},{"id":"yarrow","name":"Тысячелистник","emoji":"🌼","color":"#e8d9ad","petals":12,"price":7,"time":25,"value":8},{"id":"coreopsis","name":"Кореопсис","emoji":"🌼","color":"#e8b94f","petals":8,"price":9,"time":28,"value":9},{"id":"gaillardia","name":"Гайлардия","emoji":"🌺","color":"#d96b43","petals":8,"price":11,"time":31,"value":10},{"id":"rudbeckia","name":"Рудбекия","emoji":"🌻","color":"#d9a13f","petals":12,"price":13,"time":34,"value":11},{"id":"echinacea","name":"Эхинацея","emoji":"🌺","color":"#c67b9d","petals":9,"price":15,"time":37,"value":12},{"id":"scabiosa","name":"Скабиоза","emoji":"💜","color":"#8878b6","petals":7,"price":17,"time":22,"value":5},{"id":"statice","name":"Статица","emoji":"🪻","color":"#9d88bd","petals":10,"price":5,"time":25,"value":6}];extraFlowers.forEach(s=>seeds[s.id]={...s});
-const $=id=>document.getElementById(id);
-function layout(){
- const maxW=Math.min(innerWidth*.88,innerWidth>760?1050:innerWidth*.94);
- const maxH=innerHeight*.72;
- cell=Math.max(38,Math.min(92,Math.floor(Math.min(maxW/W,maxH/H))));
- ox=Math.max(8,(innerWidth-W*cell)/2);
- oy=Math.max(95,(innerHeight-H*cell)/2-12);
+(()=>{const canvas=document.getElementById('scene'),ctx=canvas.getContext('2d');const $=id=>document.getElementById(id);
+let route='meadow',car='red',running=false,offset=0,progress=0,steer=0,travel=0,last=0,paused=false;const colors={red:'#d75b45',blue:'#5a9fc0',green:'#71975b',yellow:'#e7b64e'};const routes={meadow:{name:'🌼 Цветочная долина',sky:'#f4dfb6',grass:'#91ad68',accent:'#f2d57c',road:'#8d8170',line:'#f6e8c8'},lake:{name:'🌊 Тихое озеро',sky:'#d9e9df',grass:'#86aa83',accent:'#78b9c5',road:'#827f76',line:'#f6e8c8'},village:{name:'🏡 Уютная деревня',sky:'#eadcc5',grass:'#91a36b',accent:'#c88d63',road:'#898174',line:'#f8e9ca'}};
+function resize(){const d=Math.min(devicePixelRatio||1,2);canvas.width=innerWidth*d;canvas.height=innerHeight*d;ctx.setTransform(d,0,0,d,0,0)}addEventListener('resize',resize);resize();
+function curve(t){return Math.sin(t*.72)*innerWidth*.19+Math.sin(t*1.41+1.1)*innerWidth*.075}
+function roadY(y){return y}
+function rounded(x,y,w,h,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function tree(x,y,s,kind){const c=routes[route];ctx.save();ctx.translate(x,y);ctx.fillStyle='#75553b';ctx.fillRect(-s*.09,0,s*.18,s*.65);ctx.fillStyle=kind===0?'#668c55':kind===1?'#789c60':'#8ba66b';ctx.beginPath();ctx.arc(0,-s*.05,s*.42,0,Math.PI*2);ctx.arc(-s*.25,s*.12,s*.28,0,Math.PI*2);ctx.arc(s*.24,s*.12,s*.3,0,Math.PI*2);ctx.fill();if(route==='meadow'){ctx.fillStyle='#f6d98b';ctx.beginPath();ctx.arc(-s*.2,-s*.05,s*.055,0,Math.PI*2);ctx.fill()}ctx.restore()}
+function draw(){const w=innerWidth,h=innerHeight,c=routes[route],now=performance.now()/1000;ctx.clearRect(0,0,w,h);let sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,c.sky);sky.addColorStop(.55,'#f3e7c8');sky.addColorStop(.56,c.grass);sky.addColorStop(1,c.grass);ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+ // distant hills
+ for(let i=0;i<7;i++){ctx.fillStyle=i%2?'#9eb47a':'#a9bd84';ctx.beginPath();ctx.ellipse(i*w/5-40,h*.57, w*.19,h*.13,0,Math.PI,Math.PI*2);ctx.fill()}
+ // lake/village scenic details
+ if(route==='lake'){ctx.fillStyle='#9acbd0';ctx.beginPath();ctx.ellipse(w*.78,h*.52,w*.25,h*.09,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#d5eeee';for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(w*.62+i*18,h*.51+i*3);ctx.lineTo(w*.9,h*.51+i*3);ctx.stroke()}}
+ if(route==='village'){for(let i=0;i<4;i++){let x=w*(.12+i*.25),y=h*.48;ctx.fillStyle=['#d9a77d','#e8d1a5','#c98e79'][i%3];ctx.fillRect(x,y,48,42);ctx.fillStyle='#925e4d';ctx.beginPath();ctx.moveTo(x-7,y);ctx.lineTo(x+24,y-25);ctx.lineTo(x+55,y);ctx.fill();ctx.fillStyle='#6c8c9a';ctx.fillRect(x+17,y+14,12,17)}}
+ // roadside scenery scrolls gently
+ for(let i=0;i<20;i++){let y=((i*103+travel*65)%(h+130))-60;let side=i%2?1:-1;let t=(y-h*.43)/(h*.57);let center=w/2+curve(progress+t*4);let x=center+side*(w*.28+Math.max(0,t)*w*.15);tree(x,y,24+Math.max(0,t)*23,i%3)}
+ // winding road in perspective, wide and forgiving
+ ctx.beginPath();for(let y=h*.43;y<=h+35;y+=8){let t=(y-h*.43)/(h*.57);let x=w/2+curve(progress+t*4);if(y===h*.43)ctx.moveTo(x-w*(.13+t*.22),y);else ctx.lineTo(x-w*(.13+t*.22),y)}for(let y=h+35;y>=h*.43;y-=8){let t=(y-h*.43)/(h*.57);let x=w/2+curve(progress+t*4);ctx.lineTo(x+w*(.13+t*.22),y)}ctx.closePath();ctx.fillStyle=c.road;ctx.fill();
+ // shoulders
+ for(let side of [-1,1]){ctx.beginPath();for(let y=h*.43;y<=h+35;y+=8){let t=(y-h*.43)/(h*.57),x=w/2+curve(progress+t*4)+side*(w*(.13+t*.22));if(y===h*.43)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.strokeStyle='#c9b995';ctx.lineWidth=5;ctx.stroke()}
+ // center dashed line
+ ctx.strokeStyle=c.line;ctx.lineWidth=Math.max(3,w*.004);ctx.setLineDash([24,25]);ctx.lineDashOffset=-travel*55;ctx.beginPath();for(let y=h*.43;y<=h+35;y+=7){let t=(y-h*.43)/(h*.57),x=w/2+curve(progress+t*4);if(y===h*.43)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.stroke();ctx.setLineDash([]);
+ // little flowers by roadside
+ for(let i=0;i<40;i++){let y=((i*53+travel*85)%(h+80))-30,t=Math.max(0,(y-h*.43)/(h*.57)),side=i%2?1:-1,x=w/2+curve(progress+t*4)+side*(w*(.16+t*.23));ctx.fillStyle=['#fff2d2','#e8a7a0','#f4d56d','#d5b6dd'][i%4];ctx.beginPath();ctx.arc(x,y,2+t*3,0,Math.PI*2);ctx.fill()}
+ // car follows winding road, steering shifts gently within lane
+ const carY=h*.77,center=w/2+curve(progress+.58),carX=center+offset*w*.105;ctx.save();ctx.translate(carX,carY);ctx.rotate((curve(progress+.64)-curve(progress+.5))/w*.6+steer*.12);
+ // soft shadow and friendly rounded car
+ ctx.fillStyle='#3d453b55';ctx.beginPath();ctx.ellipse(0,17,29,14,0,0,Math.PI*2);ctx.fill();rounded(-25,-36,50,73,15,colors[car]);rounded(-18,-24,36,31,10,'#d9e8df');rounded(-15,-21,30,22,8,'#a8c9cf');rounded(-19,9,38,19,7,colors[car]);ctx.fillStyle='#fff3c9';ctx.fillRect(-21,-31,9,5);ctx.fillRect(12,-31,9,5);ctx.fillStyle='#383a36';ctx.fillRect(-29,-22,6,16);ctx.fillRect(23,-22,6,16);ctx.fillRect(-29,13,6,15);ctx.fillRect(23,13,6,15);ctx.restore();
+ // road sign
+ rounded(16,h*.43,118,39,12,'#fff9e8dd');ctx.fillStyle='#5e7049';ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.fillText(route==='meadow'?'Цветы впереди':route==='lake'?'Озеро впереди':'Деревня впереди',75,h*.43+25);
+ // decorative sun
+ ctx.fillStyle='#f6d27e';ctx.beginPath();ctx.arc(w-55,105,27,0,Math.PI*2);ctx.fill();
 }
-function rr(x,y,w,h,r,color){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=color;ctx.fill()}
-function flower(x,y,size,color,kind){
- ctx.save();ctx.translate(x,y);
- ctx.strokeStyle='#47784d';ctx.lineWidth=Math.max(2,size*.07);ctx.beginPath();ctx.moveTo(0,size*.35);ctx.quadraticCurveTo(-size*.08,0,0,-size*.42);ctx.stroke();
- ctx.fillStyle='#5e985d';ctx.beginPath();ctx.ellipse(-size*.18,size*.12,size*.2,size*.08,-.5,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(size*.17,size*.2,size*.18,size*.07,.5,0,Math.PI*2);ctx.fill();
- const petals=kind==='sun'?12:kind==='lavender'?5:8;for(let i=0;i<petals;i++){const a=i*Math.PI*2/petals;ctx.save();ctx.rotate(a);ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(0,-size*.48,size*.13,size*.28,0,0,Math.PI*2);ctx.fill();ctx.restore()}
- ctx.fillStyle=kind==='daisy'?'#e9b94e':'#8b583e';ctx.beginPath();ctx.arc(0,-size*.42,size*.14,0,Math.PI*2);ctx.fill();ctx.restore()
-}
-function draw(){
- layout();
- const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,2);
- if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
- ctx.setTransform(dpr,0,0,dpr,0,0);
- const now=Date.now()/1000;
- ctx.clearRect(0,0,w,h);
- // Warm late-afternoon garden background
- const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#f4dfb8');bg.addColorStop(.42,'#e9d2a4');bg.addColorStop(1,'#8fa96a');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
- // distant hedge and soft garden lawn
- for(let i=0;i<22;i++){const x=(i/21)*w;ctx.fillStyle=i%2?'#718b50':'#80985a';ctx.beginPath();ctx.arc(x,oy-18+Math.sin(i*2)*5,24+(i%3)*5,0,Math.PI*2);ctx.fill()}
- // timber frame around the vegetable patch
- rr(ox-22,oy-22,W*cell+44,H*cell+44,22,'#795438');
- rr(ox-16,oy-16,W*cell+32,H*cell+32,18,'#b88b55');
- rr(ox-10,oy-10,W*cell+20,H*cell+20,14,'#765037');
- // rich soil, individual crumbly planting squares
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-  const px=ox+x*cell,py=oy+y*cell,t=grid[y][x];
-  ctx.fillStyle=(x+y)%2?'#805638':'#8c6040';ctx.fillRect(px,py,cell,cell);
-  ctx.fillStyle='#a77a51';ctx.globalAlpha=.35;ctx.fillRect(px+2,py+2,cell-4,2);ctx.globalAlpha=1;
-  for(let k=0;k<4;k++){const sx=px+((x*17+y*29+k*13)%Math.max(1,cell-5))+2,sy=py+((y*19+x*11+k*7)%Math.max(1,cell-5))+2;ctx.fillStyle=k%2?'#c19a6c':'#5e422f';ctx.beginPath();ctx.ellipse(sx,sy,1.8,1,0,0,Math.PI*2);ctx.fill()}
-  if(t?.type==='crop'){
-   const s=seeds[t.kind],progress=Math.min(1,(Date.now()-t.planted)/1000/s.time),cx=px+cell/2,base=py+cell*.78;
-   if(progress<.25){
-    ctx.strokeStyle='#6b9b45';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx,base);ctx.quadraticCurveTo(cx-3,base-8,cx+Math.sin(now*2+x)*2,base-12-progress*cell*.25);ctx.stroke();
-    ctx.fillStyle='#85b957';ctx.beginPath();ctx.ellipse(cx-4,base-9,5,2,-.5,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(cx+4,base-13,5,2,.5,0,Math.PI*2);ctx.fill();
-   } else {
-    const size=cell*(.22+progress*.48),sway=Math.sin(now*1.35+x*.8+y)*size*.065;
-    ctx.save();ctx.translate(cx,base);ctx.rotate(sway/Math.max(1,size));
-    ctx.strokeStyle='#47733a';ctx.lineWidth=Math.max(2,size*.075);ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(-size*.08,-size*.35,0,-size*.9);ctx.stroke();
-    ctx.fillStyle='#5e9145';ctx.beginPath();ctx.ellipse(-size*.2,-size*.35,size*.27,size*.11,-.45,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(size*.2,-size*.52,size*.25,size*.1,.5,0,Math.PI*2);ctx.fill();
-    const petals=s.petals|| (t.kind==='sun'?14:10);for(let p=0;p<petals;p++){ctx.save();ctx.translate(0,-size*.88);ctx.rotate(p*Math.PI*2/petals);ctx.fillStyle=s.color;ctx.beginPath();ctx.ellipse(0,-size*.19,size*.13,size*.25,0,0,Math.PI*2);ctx.fill();ctx.restore()}
-    ctx.fillStyle=t.kind==='daisy'?'#e7b943':'#8c5734';ctx.beginPath();ctx.arc(0,-size*.88,size*.12,0,Math.PI*2);ctx.fill();ctx.restore();
-   }
-   if(progress>=1){ctx.fillStyle='#fff0b0';ctx.beginPath();ctx.arc(px+cell*.82,py+cell*.18,cell*.1,0,Math.PI*2);ctx.fill();ctx.fillStyle='#56713e';ctx.font='bold '+cell*.14+'px system-ui';ctx.textAlign='center';ctx.fillText('✓',px+cell*.82,py+cell*.23)}
-  }else if(t?.type==='cat'){ctx.font=cell*.58+'px serif';ctx.textAlign='center';ctx.fillText('🐈',px+cell/2,py+cell*.72)}
-  else if(t?.type==='decor'){ctx.font=cell*.55+'px serif';ctx.textAlign='center';ctx.fillText(t.emoji,px+cell/2,py+cell*.7)}
- }
- // stepping stones along the front edge
- for(let i=0;i<7;i++){const x=ox+(1+i)*cell,y=oy+H*cell+cell*.35;ctx.fillStyle='#b9aa8c';ctx.beginPath();ctx.ellipse(x,y,cell*.28,cell*.16,-.12,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#8c8068';ctx.lineWidth=2;ctx.stroke()}
- // little wooden sign and cottage
- ctx.font=cell*.78+'px serif';ctx.textAlign='center';ctx.fillText('🏡',ox+cell*.75,oy-cell*.32);
- ctx.fillStyle='#f4e3b8';ctx.font='bold '+Math.max(10,cell*.22)+'px Georgia';ctx.fillText('МОЙ САД',ox+W*cell*.5,oy-cell*.34);
- // animated butterfly and bee gently drift over the beds
- ctx.font=cell*.32+'px serif';ctx.fillText('🦋',ox+cell*(6.5+Math.sin(now*.8)*1.2),oy+cell*(1.1+Math.cos(now)*.35));
- ctx.fillText('🐝',ox+cell*(12+Math.sin(now*1.1)*.65),oy+cell*(2.2+Math.cos(now*.9)*.3));
-}
-function toast(s){$('toast').textContent=s;$('toast').style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.opacity=0,1900)}
-function update(){ $('coins').textContent=coins;$('harvest').textContent=harvest }
-function save(){try{localStorage.setItem('quietGardenSave',JSON.stringify({grid,coins,harvest,bouquets}));toast('Сад сохранён 🌷')}catch(e){toast('Не удалось сохранить в этом браузере')}}
-function load(){try{
- const d=JSON.parse(localStorage.getItem('quietGardenSave'));
- if(d){
-  if(d.grid){
-   const old=d.grid;grid=Array.from({length:H},(_,y)=>Array.from({length:W},(_,x)=>old[y]?.[x]||null));
-  } else if(d.tiles){
-   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-    const old=d.tiles[y]?.[x];
-    if(old?.type==='plot'&&old.crop)grid[y][x]={type:'crop',kind:old.crop==='sunflower'?'sun':old.crop,planted:old.planted||Date.now()};
-    else if(old?.type==='decor'&&old.emoji==='🐈')grid[y][x]={type:'cat'};
-   }
-  }
-  coins=d.coins??20;harvest=d.harvest??0;bouquets=d.bouquets??0;
- }
-}catch(e){}}
-function clickCell(x,y){if(x<0||y<0||x>=W||y>=H)return;const t=grid[y][x];if(t?.type==='cat'){toast('Мур-мур! Котик рад вас видеть 🐾');return}
- if(action==='decor'){if(!t){grid[y][x]={type:'decor',emoji:decorations[decorIndex%decorations.length]};decorIndex++;toast('Сад стал уютнее! ✨')}else toast('Выберите свободную клеточку 🌿');update();draw();saveSoon();return}\n if(t?.type==='crop'&&action==='water'){t.planted-=8000;action='plant';toast('Готово! Цветок напоен 💧');update();draw();saveSoon();return}\n if(t?.type==='crop'&&action==='fertilize'){t.planted-=12000;action='plant';toast('Волшебное удобрение помогло цветку ✨');update();draw();saveSoon();return}\n if(!t){if(action!=='plant'){toast('Выберите цветок или подходящее место 🌱');return}grid[y][x]={type:'crop',kind:seed,planted:Date.now()};toast(seeds[seed].name+' посажена! 🌱')}
- else if(t.type==='crop'){const s=seeds[t.kind],ready=(Date.now()-t.planted)/1000>=s.time;if(ready){coins+=s.value;harvest++;grid[y][x]=null;toast('Ура! '+s.name+' собрана. Спасибо! 🌸')}else toast('Цветок ещё растёт. Пусть солнышко его согреет ☀️')}
- else toast('Какое уютное место!');update();draw();saveSoon()}
-let saveTimer;function saveSoon(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{localStorage.setItem('quietGardenSave',JSON.stringify({grid,coins,harvest}))}catch(e){}},300)}
-function openShop(){const rows=Object.entries(seeds).map(([id,s])=>'<div class="shoprow"><span>'+s.emoji+' '+s.name+' · '+s.price+' монет</span><button class="buy" data-id="'+id+'">'+(seed===id?'Выбрано':'Выбрать')+'</button></div>').join('');$('rows').innerHTML=rows;$('shop').style.display='grid';document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{const s=seeds[b.dataset.id];if(s.price>coins){toast('Пока не хватает монет. Ромашки бесплатные 🌼');return}if(b.dataset.id!==seed){coins-=s.price;seed=b.dataset.id}update();$('shop').style.display='none';toast('Теперь сажаем: '+s.name+' '+s.emoji)})}
-canvas.addEventListener('click',e=>{if(started)clickCell(Math.floor((e.clientX-ox)/cell),Math.floor((e.clientY-oy)/cell))});
-$('flowers').onclick=openShop;$('closeShop').onclick=()=>$('shop').style.display='none';$('save').onclick=save;\n$('water').onclick=()=>{action='water';toast('Теперь нажмите на цветок, который хотите полить 💧')};\n$('rain').onclick=()=>{const now=Date.now();let n=0;grid.flat().forEach(t=>{if(t?.type==='crop'){t.planted-=15000;n++}});toast(n?'Дождик полил все цветочки! 🌧️':'Сначала посадим цветы 🌱');draw();saveSoon()};\n$('fertilizer').onclick=()=>{action='fertilize';toast('Выберите цветок для волшебного удобрения ✨')};\n$('bouquet').onclick=()=>{let n=0;grid.forEach((row,y)=>row.forEach((t,x)=>{if(t?.type==='crop'&&(Date.now()-t.planted)/1000>=seeds[t.kind].time){coins+=seeds[t.kind].value+2;row[x]=null;n++}}));if(n){bouquets++;harvest+=n;toast('Красивый букет готов! 💐')}else toast('Цветочки ещё подрастают. Скоро будет букет 🌼');update();draw();saveSoon()};\n$('decor').onclick=()=>{action='decor';toast('Выберите свободное место для украшения 🌷')};
-$('cat').onclick=()=>{for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!grid[y][x]){grid[y][x]={type:'cat'};draw();saveSoon();toast('Котик устроился в саду! Нажмите на него 🐈');return}toast('Котику нужно немного свободного места 🌿')};
-$('album').onclick=()=>{$('albumText').innerHTML='🌱 Цветов сейчас: <b>'+grid.flat().filter(t=>t?.type==='crop').length+'</b><br>🌸 Собрано: <b>'+harvest+'</b><br>💐 Букетов: <b>'+bouquets+'</b><br>🌺 Разных видов в каталоге: <b>'+Object.keys(seeds).length+'</b><br>🪙 Монеток: <b>'+coins+'</b><br><br>Какой прекрасный сад вы вырастили!';$('albumModal').style.display='grid'};
-$('closeAlbum').onclick=()=>$('albumModal').style.display='none';$('play').onclick=()=>{$('start').style.display='none';started=true;toast('Добро пожаловать в ваш сад 🌷')};
-load();update();draw();window.addEventListener('resize',draw);let tick=0;function loop(){if(Date.now()-tick>25){draw();tick=Date.now()}requestAnimationFrame(loop)}loop();
+function update(dt){if(running){travel+=dt*.32;progress+=dt*.24;offset=Math.max(-.72,Math.min(.72,offset+steer*dt*.8));}else{offset*=.96}draw()}
+function frame(t){let dt=last?Math.min((t-last)/1000,.05):0;last=t;update(dt);requestAnimationFrame(frame)}requestAnimationFrame(frame);
+function pressSteer(v){steer=v}function bindHold(id,v){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();pressSteer(v)});['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>pressSteer(0)))}
+bindHold('left',-1);bindHold('right',1);addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')steer=-1;if(e.key==='ArrowRight'||e.key==='d')steer=1;if(e.key===' '){running=!running;driveLabel()}});addEventListener('keyup',e=>{if(['ArrowLeft','ArrowRight','a','d'].includes(e.key))steer=0});
+function driveLabel(){$('drive').textContent=running?'Ⅱ СТОП':'▶ ЕХАТЬ'}$('drive').onclick=()=>{running=!running;driveLabel()};$('start').onclick=()=>{$('overlay').style.display='none';running=true;driveLabel()};$('home').onclick=()=>{running=false;offset=0;progress=0;travel=0;driveLabel();$('overlay').style.display='grid'};
+function setRoute(r){route=r;$('place').textContent=routes[r].name;document.querySelectorAll('[data-route]').forEach(b=>b.classList.toggle('selected',b.dataset.route===r));draw()}
+function setCar(c){car=c;document.querySelectorAll('[data-car]').forEach(b=>b.classList.toggle('selected',b.dataset.car===c));draw()}
+document.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>setRoute(b.dataset.route));document.querySelectorAll('[data-car]').forEach(b=>b.onclick=()=>setCar(b.dataset.car));
+$('routes').onclick=()=>{$('overlay').style.display='grid';$('welcome').querySelector('h1').textContent='Куда поедем?';$('start').textContent='Продолжить прогулку'};$('cars').onclick=()=>{$('overlay').style.display='grid';$('welcome').querySelector('h1').textContent='Выберите машинку';$('start').textContent='Поехали!'};
+$('distance').textContent='🌞 Без спешки';draw();
 })();
 </script></body></html>

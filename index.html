@@ -16,11 +16,12 @@
 <div id="move"><button id="up">▲</button><button id="left">◀</button><button id="down">▼</button><button id="right">▶</button></div>
 <div id="actions"><button id="interact" class="primary">✨ Действие</button><button id="home">🏡 К дому</button></div>
 <button id="newDay" class="panel">🌅 Новый день</button>
+<div id="shop" class="panel" style="display:none;position:fixed;z-index:40;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,92vw);padding:18px;gap:10px;text-align:center"><h2 style="margin:0;color:#668653">🛍️ Лавка для бабушки</h2><p style="margin:0">Укрась сад уютными покупками!</p><button id="buyRose">🌹 Розовый куст — 20 монет</button><button id="buyFeeder">🐦 Красивая кормушка — 25 монет</button><button id="buyLamp">🏮 Садовый фонарик — 30 монет</button><div id="shopMessage">У тебя 0 монет.</div><button id="closeShop" class="primary">Закрыть</button></div>
 <div id="overlay"><div class="dialog panel"><div class="emoji">👵🏻 🌷 🏡</div><h1>Бабушкина уютная жизнь</h1><p>Спокойный 3D-симулятор обычного дня. Ты играешь за бабушку: гуляй по дворику, ухаживай за цветами, навещай уютный дом и занимайся простыми домашними делами.</p><p><b>Управление:</b> WASD или стрелки — ходить, E — взаимодействовать. На телефоне используй стрелки и кнопку действия.</p><button id="start" class="primary">Начать день</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const $=id=>document.getElementById(id);
-let scene,camera,renderer,granny,clock=new THREE.Clock(),started=false,door,wateringCan,flowers=[],apples=[],cat=null,watered=0,appleCount=0,coins=0,teaMade=false,dayMinutes=480,actionAnim=null,doorTarget=0,catTime=0,walkTime=0,move={x:0,z:0},turn=0,actionCooldown=0,taskStep=0,cameraDistance=7,cropState='empty',cropGrowth=0,cropPlants=[];
+let scene,camera,renderer,granny,clock=new THREE.Clock(),started=false,door,wateringCan,flowers=[],apples=[],cat=null,watered=0,appleCount=0,coins=0,teaMade=false,dayMinutes=480,actionAnim=null,doorTarget=0,catTime=0,walkTime=0,move={x:0,z:0},turn=0,actionCooldown=0,taskStep=0,cameraDistance=7,cropState='empty',cropGrowth=0,cropPlants=[],purchases={rose:false,feeder:false,lamp:false};
 const mat=(color,roughness=.92)=>new THREE.MeshStandardMaterial({color,roughness});
 const M={grass:mat(0x75a653),darkGrass:mat(0x4e813f),wood:mat(0x9a704c),wall:mat(0xf1dfbd),roof:mat(0x9c6254),cream:mat(0xffedcf),dress:mat(0x668d78),skin:mat(0xe9b99a),hair:mat(0xaaa69a),shoe:mat(0x594638),leaf:mat(0x56834b),glass: new THREE.MeshStandardMaterial({color:0x9ed3df,roughness:.25})};
 function box(parent,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
@@ -124,6 +125,21 @@ function makeMoneyBed(){
  const signText=box(scene,x,.78,z+1.72,.65,.38,.035,mat(0xf0dfb8));
  return {x,z};
 }
+function makeShopStand(){
+ const x=2,z=-7.8;box(scene,x,.65,z,1.8,1.3,.8,M.wood);box(scene,x,1.35,z,.12,.08,1.05,M.cream);box(scene,x,1.55,z,.9,.42,.12,mat(0xe8d8b8));
+ sphere(scene,x-.55,1.05,z+.42,.18,mat(0xd46f79));sphere(scene,x,1.05,z+.42,.18,mat(0xe4b84f));sphere(scene,x+.55,1.05,z+.42,.18,mat(0x82a8c8));
+}
+function addPurchase(kind){
+ if(kind==='rose'){const g=new THREE.Group();g.position.set(4,0,3);scene.add(g);for(let i=0;i<5;i++){const a=i*Math.PI*2/5;sphere(g,Math.cos(a)*.38,.55,Math.sin(a)*.38,.48,M.leaf,1,.85,1);}for(const [x,z] of [[-.25,0],[.2,.15],[0,-.25]])sphere(g,x,1.05,z,.2,mat(0xd96b87));}
+ if(kind==='feeder'){const g=new THREE.Group();g.position.set(8,0,5);scene.add(g);box(g,0,1.6,0,.12,3,.12,M.wood);box(g,0,2.4,0,.9,.12,.7,M.roof);box(g,0,2.05,0,.65,.55,.5,M.cream);}
+ if(kind==='lamp'){const g=new THREE.Group();g.position.set(9,0,-1.5);scene.add(g);box(g,0,.8,0,.18,1.6,.18,M.wood);box(g,0,1.7,0,.55,.45,.55,mat(0xffd88b));box(g,0,1.98,0,.72,.12,.72,M.roof);}
+}
+function buy(kind,cost,label){
+ const shop=$('shopMessage');if(purchases[kind]){shop.textContent='Эта вещь уже куплена.';return;}
+ if(coins<cost){shop.textContent='Не хватает монет. Вырасти и продай ещё овощей!';return;}
+ coins-=cost;purchases[kind]=true;addPurchase(kind);updateInventory();shop.textContent='Куплено: '+label+'! Сад стал уютнее.';
+ const ids={rose:'buyRose',feeder:'buyFeeder',lamp:'buyLamp'};$(ids[kind]).textContent='✓ '+label+' — куплено';$(ids[kind]).disabled=true;
+}
 function makeCat(){const g=new THREE.Group();g.position.set(-1.7,0,-3.2);scene.add(g);sphere(g,0,.38,0,.43,mat(0xd18d4f),1.25,.78,.85);sphere(g,0,.75,.22,.3,mat(0xd18d4f),1,.95,.9);for(const x of [-.2,.2]){const ear=new THREE.Mesh(new THREE.ConeGeometry(.12,.28,8),mat(0xd18d4f));ear.position.set(x,.99,.18);g.add(ear);sphere(g,x*.65,.77,.48,.035,mat(0x30271f));}const tail=new THREE.Mesh(new THREE.TorusGeometry(.3,.065,8,16,Math.PI*1.3),mat(0xd18d4f));tail.position.set(0,.52,-.43);tail.rotation.x=Math.PI/2;g.add(tail);cat=g}
 function makeInteriorHint(){const rug=box(scene,-5,.015,-8,3.8,.04,2.8,mat(0xb96e62));rug.position.y=.02;const table=box(scene,-5,1.05,-7.2,1.7,.16,1.1,M.wood);for(const x of [-.7,.7])for(const z of [-.4,.4])box(scene,-5+x,.52,-7.2+z,.12,1,.12,M.wood);sphere(scene,-5,1.23,-7.2,.16,mat(0xd9a85d));}
 function setup(){
@@ -132,7 +148,7 @@ function setup(){
  camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,180);
  scene.add(new THREE.HemisphereLight(0xfff4dc,0x59744a,2));
  const sun=new THREE.DirectionalLight(0xffe6bf,2.1);sun.position.set(-15,25,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
- makeGarden();makeGardenDecor();makeMoneyBed();makeHouse();makeInteriorHint();makeCat();makeGranny();
+ makeGarden();makeGardenDecor();makeMoneyBed();makeShopStand();makeHouse();makeInteriorHint();makeCat();makeGranny();
  // clouds and distant soft hills
  for(let i=0;i<7;i++){const hill=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),mat(0x8eae77));hill.position.set((i-3)*18,-2,-32-Math.random()*12);hill.scale.set(12,5,8);scene.add(hill)}
  camera.position.set(0,5,12);camera.lookAt(granny.position);
@@ -142,6 +158,7 @@ function updateInventory(){$('inventory').textContent='🧺 '+appleCount+'/5 я�
 function playAction(type){actionAnim={type,time:0,duration:type==='tea'?2.4:1.35};}
 function interact(){
  if(!started||actionCooldown>0)return;actionCooldown=.35;const p=granny.position;const near=(x,z,r=2.3)=>Math.hypot(p.x-x,p.z-z)<r;
+ if(near(2,-7.8,2.5)){$('shop').style.display='grid';$('shopMessage').textContent='У тебя '+coins+' монет. Выбери украшение для сада.';return;}
  if(near(5.5,-4.2,2.7)){
   if(cropState==='empty'){
    cropState='growing';cropGrowth=0;playAction('water');
@@ -225,7 +242,9 @@ function key(e,v){const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowle
 window.addEventListener('wheel',e=>{if(!started)return;e.preventDefault();cameraDistance=THREE.MathUtils.clamp(cameraDistance+Math.sign(e.deltaY)*.8,3.5,13);},{passive:false});
 window.addEventListener('keydown',e=>key(e,true));window.addEventListener('keyup',e=>key(e,false));
 for(const [id,x,z,t] of [['up',0,1,0],['down',0,-1,0],['left',0,0,1],['right',0,0,-1]]){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();if(t)turn=t;else move={x,z};b.setPointerCapture(e.pointerId)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{if(t===0&&move.x===x&&move.z===z)move={x:0,z:0};if(t&&turn===t)turn=0})}
-$('interact').addEventListener('click',interact);$('home').addEventListener('click',()=>{if(!granny)return;granny.position.set(-5,0,-1);granny.rotation.y=Math.PI;setTask('🏡 Ты вернулась к дому. Рядом стол для чаепития, а во дворе гуляет Мурка.')});
+$('interact').addEventListener('click',interact);
+ $('closeShop').onclick=()=>$('shop').style.display='none';
+ $('buyRose').onclick=()=>buy('rose',20,'Розовый куст');$('buyFeeder').onclick=()=>buy('feeder',25,'Кормушка');$('buyLamp').onclick=()=>buy('lamp',30,'Садовый фонарик');$('home').addEventListener('click',()=>{if(!granny)return;granny.position.set(-5,0,-1);granny.rotation.y=Math.PI;setTask('🏡 Ты вернулась к дому. Рядом стол для чаепития, а во дворе гуляет Мурка.')});
 $('newDay').onclick=()=>{watered=0;appleCount=0;teaMade=false;dayMinutes=480;flowers.forEach((f,i)=>{f.watered=false;f.mesh.material=mat([0xe9a4ad,0xf2d46f,0xf5eee0,0xbda6dc][i%4]);});apples.forEach(a=>{a.taken=false;a.mesh.visible=true;});cropState='empty';cropGrowth=0;cropPlants.forEach(p=>{p.group.visible=false;p.fruit.visible=false;});updateInventory();setTask('🌅 Начался новый день! Снова можно собирать яблоки, поливать цветы, выращивать овощи и готовить чай.');};
 $('start').addEventListener('click',()=>{$('overlay').style.display='none';started=true;setTask('🌷 Дела на сегодня: полей цветы, собери яблоки, погладь Мурку, приготовь чай и выращивай овощи на грядке, чтобы заработать монеты.');updateInventory();});
 window.addEventListener('resize',()=>{if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});

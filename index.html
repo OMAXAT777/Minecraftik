@@ -103,9 +103,9 @@ function update(dt){
  $('place').textContent=granny.position.distanceTo(new THREE.Vector3(-5,0,-8))<5?'🏡 Рядом с домом':'🌷 Сад бабушки';
 }
 function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);if(started)update(dt);renderer.render(scene,camera)}
-function key(e,v){const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(k==='w'||k==='arrowup')move.z=v?-1:0;if(k==='s'||k==='arrowdown')move.z=v?1:0;if(k==='a'||k==='arrowleft')move.x=v?-1:0;if(k==='d'||k==='arrowright')move.x=v?1:0;if(v&&k==='e')interact()}
+function key(e,v){const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(k==='w'||k==='arrowup')move.z=v?1:0;if(k==='s'||k==='arrowdown')move.z=v?-1:0;if(k==='a'||k==='arrowleft')move.x=v?1:0;if(k==='d'||k==='arrowright')move.x=v?-1:0;if(v&&k==='e')interact()}
 window.addEventListener('keydown',e=>key(e,true));window.addEventListener('keyup',e=>key(e,false));
-for(const [id,x,z] of [['up',0,-1],['down',0,1],['left',-1,0],['right',1,0]]){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();move={x,z};b.setPointerCapture(e.pointerId)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{if(move.x===x&&move.z===z)move={x:0,z:0}})}
+for(const [id,x,z] of [['up',0,1],['down',0,-1],['left',1,0],['right',-1,0]]){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();move={x,z};b.setPointerCapture(e.pointerId)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{if(move.x===x&&move.z===z)move={x:0,z:0}})}
 $('interact').addEventListener('click',interact);$('home').addEventListener('click',()=>{if(!granny)return;granny.position.set(-5,0,-1);granny.rotation.y=Math.PI;setTask('🏡 Ты вернулась к своему уютному домику. Нажми «Действие», чтобы открыть дверь.')});
 $('start').addEventListener('click',()=>{$('overlay').style.display='none';started=true;setTask('🌷 Подойди к цветам и нажми «Действие», чтобы полить их.');});
 window.addEventListener('resize',()=>{if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});

@@ -292,7 +292,15 @@ function interact(){
  const flower=flowers.find(f=>!f.watered&&near(f.x,f.z,1.9));
  if(flower){playAction('water');flower.watered=true;flower.mesh.material=mat(0x72b95b);watered++;setTask('💧 Цветок полит! Ухаживай за садом: '+watered+'/16.');updateInventory();return}
  if(near(-1.7,-3.2,2.4)){playAction('pet');setTask('🐈 Кошка Мурка довольно мурлычет. Ты её погладила.');cat.rotation.y+=.4;return}
- if(near(-5,-5.1,2.4)){doorTarget=doorTarget===0?-.8:0;playAction('door');setTask(doorTarget!==0?'🚪 Ты открываешь дверь.':'🚪 Ты закрываешь дверь.');return}
+ if(inHouse){
+  if(near(0,4.2,3.0)){
+   inHouse=false;granny.position.set(-5,0,-3.7);granny.rotation.y=0;cameraDistance=7;playAction('door');setTask('🌷 Ты вышла из дома обратно в сад.');
+  }else setTask('🏡 Ты дома. Подойди к входной двери, чтобы выйти в сад.');
+  return;
+ }
+ if(near(-5,-5.1,3.0)){
+  inHouse=true;granny.position.set(100,0,0);granny.rotation.y=0;cameraDistance=7;playAction('door');setTask('🏡 Ты вошла в дом! Подойди к двери, чтобы вернуться в сад.');return;
+ }
  if(near(-5,-7.2,2.3)){playAction('tea');if(!teaMade){teaMade=true;if(mintForTea){mintForTea=false;setTask('🍵 Готов мятный чай с ромашкой! Самое время спокойно отдохнуть.')}else setTask('🫖 Чай готов! Можно немного отдохнуть.')}else setTask('☕ Чай уже выпит. Пора снова в сад.');return}
  setTask('🔎 Подойди ближе к цветам, яблокам, кошке, двери или столу и нажми «Действие».');
 }

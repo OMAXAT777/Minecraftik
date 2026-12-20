@@ -47,8 +47,8 @@ function makeWorld(type){clearWorld();world=type;scene.background.set(type==='la
  makeRoad([[-4,0],[-38,-4],[-72,8],[-105,34],[-125,60]],7);
  if(type==='lake'){const water=new THREE.Mesh(new THREE.CircleGeometry(28,64),mat(0x79b9c5,.3));water.rotation.x=-Math.PI/2;water.position.set(65,.04,-75);scene.add(water);landmarks.push(water);for(let i=0;i<12;i++)addTree(40+i*5,-42-i%3*8,1.1)}
  if(type==='village'){for(let i=0;i<9;i++)house(-45+(i%3)*15,45+Math.floor(i/3)*13,.8+((i%2)*.12))}
- if(type==='meadow'){for(let i=0;i<250;i++){let x=(Math.random()-.5)*230,z=(Math.random()-.5)*230;if(Math.abs(x)<13&&Math.abs(z)<18)continue;addFlower(x,z)}}
- for(let i=0;i<145;i++){let x=(Math.random()-.5)*250,z=(Math.random()-.5)*250;if(Math.abs(x)<13&&Math.abs(z)<18)continue;if(type==='lake'&&Math.hypot(x-65,z+75)<32)continue;addTree(x,z,.65+Math.random()*.75)}
+ if(type==='meadow'){for(let i=0;i<95;i++){let x=(Math.random()-.5)*230,z=(Math.random()-.5)*230;if(Math.abs(x)<13&&Math.abs(z)<18)continue;addFlower(x,z)}}
+ for(let i=0;i<75;i++){let x=(Math.random()-.5)*250,z=(Math.random()-.5)*250;if(Math.abs(x)<13&&Math.abs(z)<18)continue;if(type==='lake'&&Math.hypot(x-65,z+75)<32)continue;addTree(x,z,.65+Math.random()*.75)}
  if(type!=='village'){house(-70,-50,1.15);house(82,52,1.05);house(-105,90,.9)}
  const sign=addBox(scene,0,0,0,.1,.1,.1,mat(0xffffff));sign.visible=false;landmarks.push(sign);
  $('place').textContent=worldNames[type];if(car)resetCar();

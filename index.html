@@ -27,10 +27,11 @@ function box(parent,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(
 function sphere(parent,x,y,z,r,m,sx=1,sy=1,sz=1){const o=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;parent.add(o);return o}
 function makeGranny(){
  const g=new THREE.Group();g.position.set(0,0,4);scene.add(g);granny=g;
- const torso=new THREE.Mesh(new THREE.CylinderGeometry(.34,.55,.95,16),M.dress);torso.position.y=1.35;torso.castShadow=true;g.add(torso);
- const apron=box(g,0,1.32,.32,.52,.62,.045,mat(0xe8d8b8));
- const neck=new THREE.Mesh(new THREE.CylinderGeometry(.12,.13,.18,12),M.skin);neck.position.y=1.9;g.add(neck);
- const head=new THREE.Group();head.position.y=1.9;g.add(head);
+ const upper=new THREE.Group();upper.position.y=1.0;g.add(upper);
+ const torso=new THREE.Mesh(new THREE.CylinderGeometry(.34,.55,.95,16),M.dress);torso.position.y=.35;torso.castShadow=true;upper.add(torso);
+ const apron=box(upper,0,.32,.32,.52,.62,.045,mat(0xe8d8b8));
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.12,.13,.18,12),M.skin);neck.position.y=.9;upper.add(neck);
+ const head=new THREE.Group();head.position.y=.9;upper.add(head);
  sphere(head,0,.28,0,.39,M.skin,1,.98,.9);
  // Soft grey hair, bun and simple friendly face
  sphere(head,0,.52,-.07,.39,M.hair,1,.7,.95);sphere(head,0,.35,-.34,.16,M.hair,1,.9,.8);
@@ -39,14 +40,14 @@ function makeGranny(){
  const smile=new THREE.Mesh(new THREE.TorusGeometry(.09,.012,6,16,Math.PI),mat(0x985e55));smile.position.set(0,.11,.36);smile.rotation.z=Math.PI;head.add(smile);
  const arms=[],legs=[];
  for(const side of [-1,1]){
-  const arm=new THREE.Group();arm.position.set(side*.39,1.68,0);g.add(arm);
+  const arm=new THREE.Group();arm.position.set(side*.39,.68,0);upper.add(arm);
   const sleeve=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,.56,10),M.dress);sleeve.position.y=-.23;sleeve.rotation.z=side*-.18;arm.add(sleeve);
   sphere(arm,0,-.55,.02,.12,M.skin);arms.push(arm);
   const leg=new THREE.Group();leg.position.set(side*.2,.88,0);g.add(leg);
   const shin=new THREE.Mesh(new THREE.CylinderGeometry(.105,.11,.52,10),mat(0x776b5a));shin.position.y=-.25;leg.add(shin);
   const shoe=box(leg,0,-.52,.1,.22,.14,.34,M.shoe);legs.push(leg);
  }
- g.userData={arms,legs,torso,head,eyes};return g;
+ g.userData={arms,legs,torso,upper,head,eyes};return g;
 }
 function makeHouse(){
  const h=new THREE.Group();h.position.set(-5,0,-8);scene.add(h);
@@ -147,11 +148,11 @@ function update(dt){
  if(action){
   action.time+=dt;
   const t=Math.min(1,action.time/action.duration),wave=Math.sin(t*Math.PI);
-  if(action.type==='pick'){armL=-1.05*wave;lean=-.18*wave;}
-  if(action.type==='water'){armL=-1.25*wave;armR=-.75*wave;lean=-.08*wave;}
-  if(action.type==='pet'){armL=-1.4*wave;lean=-.12*wave;}
-  if(action.type==='door'){armL=-.55*wave;lean=-.04*wave;}
-  if(action.type==='tea'){armL=-.9*wave;armR=-.9*Math.sin(t*Math.PI*2);lean=-.05*wave;}
+  if(action.type==='pick'){armL=-1.45*wave;lean=.62*wave;}
+  if(action.type==='water'){armL=-1.35*wave;armR=-1.05*wave;lean=.42*wave;}
+  if(action.type==='pet'){armL=-1.65*wave;lean=.48*wave;}
+  if(action.type==='door'){armL=-.85*wave;lean=.08*wave;}
+  if(action.type==='tea'){armL=-1.05*wave;armR=-.95*Math.sin(t*Math.PI*2);lean=.12*wave;}
   if(t>=1)actionAnim=null;
  }
  // Arms swing naturally while walking, but action gestures take priority
@@ -163,10 +164,10 @@ function update(dt){
   l.rotation.x=THREE.MathUtils.damp(l.rotation.x,moving?Math.sin(phase)*.72:0,12,dt);
   l.position.y=.88+(moving?Math.max(0,Math.sin(phase))*.055:0);
  });
- u.torso.rotation.x=THREE.MathUtils.damp(u.torso.rotation.x,lean,10,dt);
+ u.upper.rotation.x=THREE.MathUtils.damp(u.upper.rotation.x,lean,10,dt);
  u.torso.rotation.z=THREE.MathUtils.damp(u.torso.rotation.z,moving?Math.sin(gait)*.035:Math.sin(catTime*.7)*.012,7,dt);
  u.torso.position.y=1.35+(moving?Math.abs(Math.sin(gait*2))*.045:Math.sin(catTime*1.6)*.018);
- u.head.rotation.x=THREE.MathUtils.damp(u.head.rotation.x,action?lean*.45:Math.sin(catTime*1.1)*.025,7,dt);
+ u.head.rotation.x=THREE.MathUtils.damp(u.head.rotation.x,action?-.12:Math.sin(catTime*1.1)*.025,7,dt);
  u.head.rotation.z=THREE.MathUtils.damp(u.head.rotation.z,moving?Math.sin(gait)*.025:Math.sin(catTime*.6)*.018,7,dt);
  // Occasional soft blink
  const blink=Math.pow(Math.max(0,Math.cos(catTime*.72)),32);

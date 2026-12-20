@@ -1,337 +1,113 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#dce8c5"><title>Бабушкины путешествия — 3D мир</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#dce8c5"><title>Бабушкина уютная жизнь — 3D симулятор</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#e8edda;font-family:system-ui,-apple-system,sans-serif;touch-action:none;color:#514b3c}#world{display:block;width:100%;height:100%;background:#e8edda}.panel{background:rgba(231,225,207,.97);border:2px solid #e4d7b9;border-radius:23px;box-shadow:0 8px 26px #52644724,inset 0 1px 0 #fff}button{border:2px solid #f6e8ca;border-radius:19px;padding:13px 17px;background:linear-gradient(180deg,#fff8e9,#f7e8ca);color:#62523b;font:800 17px system-ui;box-shadow:0 4px 0 #d5c29d;touch-action:none}button:active{transform:translateY(2px);box-shadow:none}button.primary{background:linear-gradient(180deg,#8eaf72,#6e9657);border-color:#b9d1a2;color:white;box-shadow:0 4px 0 #567b43}
-#head{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;padding:9px 13px;pointer-events:none;gap:8px}#head strong{font-size:clamp(16px,2.7vw,25px);color:#4d7041}#head span{font-size:clamp(12px,2vw,16px);font-weight:700}
-#tip{position:fixed;top:75px;left:10px;max-width:320px;padding:10px 13px;font-size:14px;line-height:1.35;pointer-events:none}
-#quest{position:fixed;left:10px;top:137px;max-width:320px;padding:10px 13px;font-size:15px;font-weight:800;line-height:1.35;pointer-events:none;color:#557745}#menu{position:fixed;right:10px;top:75px;display:grid;gap:8px;padding:8px}#menu button{font-size:14px;padding:10px 13px}
-#drivebar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:9px}#drivebar button{min-width:65px;min-height:62px;font-size:25px}#drivebar .go{min-width:110px;font-size:16px;background:#526d42;color:#fff}#drivebar #jump,#drivebar #quack{font-size:14px;min-width:72px;padding:7px}
-#overlay{position:fixed;inset:0;display:grid;place-items:center;padding:14px;background:linear-gradient(135deg,#526b5688,#8b9b8277);backdrop-filter:blur(5px);z-index:5}.dialog{width:min(640px,96vw);max-height:92vh;overflow:auto;padding:clamp(20px,4vw,34px);display:grid;gap:14px;text-align:center}.dialog h1{font-size:clamp(30px,6vw,48px);line-height:1.08;margin:0;color:#668653;text-shadow:0 2px 0 #e7efd9}.dialog p{font-size:17px;line-height:1.5;margin:0}.choices{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}.choice{border:3px solid transparent}.choice.selected{border-color:#688e50;background:#e8f0db}.small{font-size:13px!important}#petsPanel{position:fixed;inset:0;z-index:8;display:none;place-items:center;padding:12px;background:#42534599;backdrop-filter:blur(4px)}#petsPanel .petsDialog{width:min(700px,96vw);max-height:90vh;overflow:auto;padding:20px;display:grid;gap:12px;text-align:center}#petsPanel h2{margin:0;color:#668653}#petChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#petChoices button{font-size:15px;padding:12px 8px}#petChoices button.selected{border-color:#688e50;background:#e8f0db}@media(min-width:560px){#petChoices{grid-template-columns:repeat(5,minmax(0,1fr))}}
-#multiPanel{position:fixed;inset:0;z-index:9;display:none;place-items:center;padding:12px;background:#42534599;backdrop-filter:blur(4px)}#multiPanel .multiDialog{width:min(560px,96vw);max-height:90vh;overflow:auto;padding:22px;display:grid;gap:12px;text-align:center}#multiPanel h2{margin:0;color:#668653;font-size:clamp(25px,5vw,36px)}#multiPanel p{margin:0;font-size:15px;line-height:1.4}#multiPanel input{width:100%;padding:15px;border:2px solid #d5c29d;border-radius:14px;font:700 18px system-ui;color:#514b3c;background:#fffaf0}#roomList{display:grid;gap:8px;max-height:230px;overflow:auto}#roomList button{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left}#multiStatus{font-weight:800;color:#557745;min-height:24px}#multiPanel .multiActions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#multiPanel .multiActions button{flex:1;min-width:130px}#menu #multiplayer{background:linear-gradient(180deg,#8eaf72,#6e9657);color:white;border-color:#b9d1a2}
-@media(max-width:650px){#drivebar #jump,#drivebar #quack{font-size:10px;min-width:46px;padding:4px}#head{top:5px;left:5px;right:5px;padding:7px 8px}#tip{top:62px;left:5px;max-width:205px;font-size:12px;padding:7px 9px}#quest{top:126px;left:5px;max-width:205px;font-size:12px;padding:7px 9px}#menu{top:62px;right:5px;gap:5px;padding:5px}#menu button{font-size:12px;padding:8px 9px}#drivebar{bottom:6px;gap:6px;padding:6px}#drivebar button{min-width:57px;min-height:57px;padding:7px 10px;font-size:22px}#drivebar .go{min-width:88px;font-size:14px}}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#b9d8e8;font-family:system-ui,-apple-system,sans-serif;color:#514b3c;touch-action:none}#world{display:block;width:100%;height:100%}
+.panel{background:rgba(250,246,229,.94);border:2px solid #e6d9bb;border-radius:18px;box-shadow:0 5px 18px #3e503322}
+#hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;pointer-events:none}#hud strong{color:#587746;font-size:clamp(15px,3vw,22px)}#hud span{font-weight:700;font-size:13px}
+#task{position:fixed;left:10px;top:76px;padding:10px 13px;max-width:min(330px,68vw);font-size:14px;font-weight:700;line-height:1.35;color:#557745;pointer-events:none}
+#actions{position:fixed;right:10px;bottom:15px;display:grid;gap:8px}button{border:2px solid #f4e7ca;border-radius:16px;padding:12px 15px;background:linear-gradient(#fff9e9,#f2e3c4);color:#62523b;font:800 15px system-ui;box-shadow:0 3px 0 #d5c29d;touch-action:none}button:active{transform:translateY(2px);box-shadow:none}button.primary{background:linear-gradient(#8eaf72,#6e9657);border-color:#b9d1a2;color:white}
+#move{position:fixed;left:12px;bottom:14px;display:grid;grid-template-columns:58px 58px 58px;grid-template-rows:52px 52px;gap:5px}#move button{font-size:22px;padding:5px}#up{grid-column:2;grid-row:1}#left{grid-column:1;grid-row:2}#down{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}
+#overlay{position:fixed;inset:0;display:grid;place-items:center;padding:14px;background:#50654d66;backdrop-filter:blur(4px);z-index:5}.dialog{width:min(570px,95vw);padding:clamp(22px,4vw,34px);display:grid;gap:14px;text-align:center}.dialog h1{font-size:clamp(29px,6vw,46px);line-height:1.05;margin:0;color:#668653}.dialog p{font-size:16px;line-height:1.5;margin:0}.dialog .emoji{font-size:58px}
+@media(max-width:600px){#hud{top:5px;left:5px;right:5px;padding:7px 9px}#task{top:62px;left:5px;padding:7px 9px;font-size:12px}#move{left:6px;bottom:7px;grid-template-columns:49px 49px 49px;grid-template-rows:47px 47px;gap:3px}#actions{right:6px;bottom:7px}button{padding:10px 11px;font-size:13px}}
 </style></head><body>
 <canvas id="world"></canvas>
-<div id="head" class="panel"><strong>🚗 Бабушкины путешествия 3D</strong><span id="place">🌼 Цветочная долина</span><span>🌤️ Без спешки</span></div>
-<div id="tip" class="panel">Мышь влево/вправо — поворот. Газ — кнопкой «ЕХАТЬ» или клавишей ↑. Пробел — прыжок!</div><div id="quest" class="panel">🐈 Квест: найди кошечку у дороги и отвези её домой!</div>
-<div id="menu"><button id="multiplayer">👥 Мультиплеер</button><button id="places">🗺️ Места</button><button id="cars">🚙 Машинки</button><button id="pets">🐾 Питомцы</button><button id="center">📍 К машинке</button></div>
-<div id="drivebar" class="panel"><button id="left">◀</button><button class="go" id="gas">▶ ЕХАТЬ</button><button id="right">▶</button><button id="brake">Ⅱ</button><button id="jump">⬆ ПРЫЖОК</button><button id="quack">🦆 КРЯ!</button></div>
-<div id="petsPanel"><div class="petsDialog panel"><h2>🐾 Выбери питомца</h2><p>Выбранный друг будет путешествовать рядом с машинкой.</p><div id="petChoices"></div><button id="closePets">Готово</button></div></div><div id="multiPanel"><div class="multiDialog panel"><h2>👥 Совместная прогулка</h2><p>Создай комнату или присоединись к открытой. Машинки других игроков будут видны в твоём мире.</p><input id="playerName" maxlength="24" placeholder="Твоё имя" value="Игрок"><input id="roomName" maxlength="28" placeholder="Название комнаты"><div class="multiActions"><button class="primary" id="createRoom">＋ Создать комнату</button><button id="refreshRooms">↻ Обновить список</button></div><div id="multiStatus">Подключение к сетевому серверу…</div><div id="roomList"></div><div class="multiActions"><button id="leaveRoom">Выйти из комнаты</button><button id="closeMulti">Закрыть</button></div></div></div><div id="overlay"><div class="dialog panel"><div style="font-size:58px">🚗 🌳 🌷</div><h1 id="welcomeTitle">Большой 3D-мир для прогулок</h1><p>Выбирай одну из шести больших карт: цветочная долина, озеро, деревня, горы, морской берег или осенний парк. На каждой есть дороги, новые постройки и 18 сияющих сувениров — собирай их во время прогулок!</p><div class="choices" id="worldChoices"><button class="choice selected" data-world="meadow">🌼 Цветочная долина</button><button class="choice" data-world="lake">🌊 Озеро</button><button class="choice" data-world="village">🏡 Деревня</button><button class="choice" data-world="mountain">⛰️ Горы</button><button class="choice" data-world="seaside">⛵ Море</button><button class="choice" data-world="autumn">🍂 Осень</button></div><div class="choices" id="carChoices"><button class="choice selected" data-car="red">🚗 Красная</button><button class="choice" data-car="blue">🚙 Голубая</button><button class="choice" data-car="green">🚕 Зелёная</button><button class="choice" data-car="yellow">🚘 Жёлтая</button></div><button class="primary" id="begin">Начать прогулку</button><p class="small">Мышью влево/вправо — поворачивать. W или ↑ — ехать, S или ↓ — назад, пробел — прыжок. На телефоне — большие кнопки внизу.</p></div></div>
+<div id="hud" class="panel"><strong>🏡 Бабушкина уютная жизнь</strong><span id="place">Домик у сада</span><span id="clock">☀️ Утро</span></div>
+<div id="task" class="panel">Доброе утро! Прогуляйся по саду и осмотрись.</div>
+<div id="move"><button id="up">▲</button><button id="left">◀</button><button id="down">▼</button><button id="right">▶</button></div>
+<div id="actions"><button id="interact" class="primary">✨ Действие</button><button id="home">🏡 К дому</button></div>
+<div id="overlay"><div class="dialog panel"><div class="emoji">👵🏻 🌷 🏡</div><h1>Бабушкина уютная жизнь</h1><p>Спокойный 3D-симулятор обычного дня. Ты играешь за бабушку: гуляй по дворику, ухаживай за цветами, навещай уютный дом и занимайся простыми домашними делами.</p><p><b>Управление:</b> WASD или стрелки — ходить, E — взаимодействовать. На телефоне используй стрелки и кнопку действия.</p><button id="start" class="primary">Начать день</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { io } from 'https://cdn.socket.io/4.8.1/socket.io.esm.min.js';
 const $=id=>document.getElementById(id);
-const MULTIPLAYER_SERVER='https://babushkiny-puteshestviya-multiplayer.onrender.com';
-let socket=null,multiplayerRoom=null,remoteCars=new Map(),networkTimer=0;
-let renderer,scene,camera,cameraLook=new THREE.Vector3(),car,carBody,petCompanion=null,petIndex=0,world='meadow',carColor='red',speed=0,steer=0,throttle=0,reverse=0,jumpY=0,jumpV=0,started=false,clock=new THREE.Clock(),trees=[],flowers=[],landmarks=[],souvenirs=[],souvenirCount=0,questCat=null,catFound=false,questStage=0;
-const palette={red:0xd85e48,blue:0x5b9fc0,green:0x71985d,yellow:0xe6b64e};
-const worldNames={meadow:'🌼 Цветочная долина',lake:'🌊 Тихое озеро',village:'🏡 Уютная деревня',mountain:'⛰️ Горные дороги',seaside:'⛵ Морской берег',autumn:'🍂 Осенний парк'};
-const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness});
-const mats={grass:mat(0x568b3f),road:mat(0xa69b8a),edge:mat(0xe8d9b9),bark:mat(0x947052),leaf:[mat(0x527b48),mat(0x668d54),mat(0x78995c)],roof:[mat(0xd58b75),mat(0xa77b70),mat(0xd4ad79)],wall:[mat(0xf0dfc1),mat(0xe8cdb5),mat(0xf6ebd5)]};
-function init(){
- try{renderer=new THREE.WebGLRenderer({canvas:$('world'),antialias:true});}catch(e){$('tip').textContent='К сожалению, браузер не поддерживает 3D-графику. Попробуйте открыть игру в другом браузере.';return}
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(0xb9d8e8,1);renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.78;
- scene=new THREE.Scene();scene.background=new THREE.Color(0xb9d8e8);scene.fog=new THREE.Fog(0xb9d8e8,210,850);
- camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.1,650);
- scene.add(new THREE.HemisphereLight(0xd8d6c1,0x526448,1.55));const sun=new THREE.DirectionalLight(0xe6d4ad,1.45);sun.position.set(-65,100,35);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-100;sun.shadow.camera.right=100;sun.shadow.camera.top=100;sun.shadow.camera.bottom=-100;scene.add(sun);
- makeWorld(world);makeEndlessRoads();makeCar();resetCamera();animate();
-}
-function clearWorld(){for(const o of [...trees,...flowers,...landmarks,...souvenirs]){scene.remove(o);dispose(o)}trees=[];flowers=[];landmarks=[];souvenirs=[];const old=scene.getObjectByName('terrain');if(old){scene.remove(old);dispose(old)}const roads=scene.getObjectByName('roads');if(roads){scene.remove(roads);dispose(roads)}}
-function dispose(o){o.traverse?.(n=>{n.geometry?.dispose();if(n.material){if(Array.isArray(n.material))n.material.forEach(m=>m.dispose());else n.material.dispose()}})}
-function addBox(parent,x,y,z,sx,sy,sz,material){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
-function addTree(x,z,scale=1){const g=new THREE.Group();g.position.set(x,0,z);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25*scale,.38*scale,2.15*scale,9),mats.bark);trunk.position.y=1.08*scale;trunk.castShadow=true;g.add(trunk);for(let i=0;i<5;i++){const crown=new THREE.Mesh(new THREE.SphereGeometry((.82+(i%2)*.12)*scale,12,10),mats.leaf[((i+Math.floor(x+z))%3+3)%3]);const a=i*Math.PI*2/5;crown.position.set(Math.cos(a)*.52*scale,(2.35+(i%3)*.22)*scale,Math.sin(a)*.52*scale);crown.scale.y=.9;crown.castShadow=true;g.add(crown)}const top=new THREE.Mesh(new THREE.SphereGeometry(.85*scale,12,10),mats.leaf[(Math.floor(x-z)+1)%3]);top.position.y=3.05*scale;top.castShadow=true;g.add(top);scene.add(g);trees.push(g)}
-function addFlower(x,z){const g=new THREE.Group();g.position.set(x,0,z);const stem=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,.55,5),mat(0x477b43));stem.position.y=.28;g.add(stem);const colors=[0xfff0cf,0xe99eaa,0xf2d15d,0xc3a8df,0xe68c65];const c=mat(colors[Math.floor(Math.abs(Math.sin(x*17+z*3))*colors.length)]);for(let i=0;i<5;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.12,7,6),c);const a=i*Math.PI*2/5;p.position.set(Math.cos(a)*.13,.62,Math.sin(a)*.13);p.scale.set(1,.55,1);g.add(p)}const center=new THREE.Mesh(new THREE.SphereGeometry(.09,8,7),mat(0xe8b84f));center.position.y=.64;g.add(center);scene.add(g);flowers.push(g)}
-function makeRoad(points,width=8){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],.035,p[1])));const verts=[],indices=[],normals=[],uv=[];const seg=120;for(let i=0;i<=seg;i++){const t=i/seg,p=curve.getPoint(t),tan=curve.getTangent(t),side=new THREE.Vector3(-tan.z,0,tan.x).normalize();for(let j=0;j<2;j++){const v=p.clone().addScaledVector(side,(j?1:-1)*width/2);verts.push(v.x,v.y,v.z);normals.push(0,1,0);uv.push(j,t*20)}}for(let i=0;i<seg;i++){let a=i*2;indices.push(a,a+1,a+2,a+1,a+3,a+2)}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(indices);const mesh=new THREE.Mesh(geo,mats.road);mesh.receiveShadow=true;roadsGroup.add(mesh);const line=new THREE.Mesh(new THREE.BoxGeometry(.16,.035,1),mat(0xf2e5c7));for(let i=0;i<18;i++){const p=curve.getPoint(i/18);const d=new THREE.Mesh(new THREE.BoxGeometry(.14,.035,1.6),mat(0xf2e5c7));d.position.set(p.x,.07,p.z);d.rotation.y=Math.atan2(curve.getTangent(i/80).x,curve.getTangent(i/80).z);roadsGroup.add(d)}}
-let roadsGroup,infiniteRoads;
-function makeEndlessRoads(){infiniteRoads=new THREE.Group();scene.add(infiniteRoads);const roadMat=mat(0xa69b8a),edgeMat=mat(0xe8d9b9);for(let i=-3;i<=3;i++){const x=i*190;const a=new THREE.Mesh(new THREE.PlaneGeometry(7,1500),roadMat);a.rotation.x=-Math.PI/2;a.position.x=x;a.position.y=.025;infiniteRoads.add(a);const b=new THREE.Mesh(new THREE.PlaneGeometry(1500,7),roadMat);b.rotation.x=-Math.PI/2;b.position.z=x;b.position.y=.026;infiniteRoads.add(b)}infiniteRoads.userData.cellX=Infinity;infiniteRoads.userData.cellZ=Infinity}
-function updateEndlessRoads(){if(!infiniteRoads||!car)return;const cx=Math.round(car.position.x/570)*570,cz=Math.round(car.position.z/570)*570;if(cx!==infiniteRoads.userData.cellX||cz!==infiniteRoads.userData.cellZ){infiniteRoads.position.set(cx,0,cz);infiniteRoads.userData.cellX=cx;infiniteRoads.userData.cellZ=cz}}
-function house(x,z,scale=1){const g=new THREE.Group();g.position.set(x,0,z);const w=3.7*scale,h=2.5*scale;const wall=mats.wall[Math.floor(Math.abs(x+z))%3];addBox(g,0,h/2,0,w,h,3.2*scale,wall);const roof=new THREE.Mesh(new THREE.ConeGeometry(3.1*scale,1.9*scale,4),mats.roof[Math.floor(Math.abs(x*z))%3]);roof.position.y=h+0.9*scale;roof.rotation.y=Math.PI/4;roof.castShadow=true;g.add(roof);addBox(g,0,.8*scale,1.62*scale,.8*scale,1.6*scale,.12*scale,mat(0x91694c));for(let sx of [-1,1]){addBox(g,sx*1.1*scale,1.55*scale,1.66*scale,.55*scale,.65*scale,.1*scale,mat(0x9bc4c8))}scene.add(g);landmarks.push(g)}
-
-function makeWindmill(x,z){const g=new THREE.Group();g.position.set(x,0,z);const stone=mat(0xe4d8bd),wood=mat(0x76543b),sail=mat(0xf0e5c9);const base=new THREE.Mesh(new THREE.CylinderGeometry(1.7,.95,7,8),stone);base.position.y=3.5;base.castShadow=true;g.add(base);const cap=new THREE.Mesh(new THREE.ConeGeometry(1.5,2,8),mats.roof[0]);cap.position.y=8;g.add(cap);const hub=new THREE.Group();hub.position.set(0,7.4,1.35);for(let i=0;i<4;i++){const blade=new THREE.Group();blade.rotation.z=i*Math.PI/2;addBox(blade,0,1.45,0,.42,2.9,.18,sail);addBox(blade,0,2.55,0,.68,.55,.2,wood);hub.add(blade)}const center=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.55,12),wood);center.rotation.x=Math.PI/2;hub.add(center);g.add(hub);scene.add(g);landmarks.push(g)}
-function makeGazebo(x,z){const g=new THREE.Group();g.position.set(x,0,z);const wood=mat(0x98724e),roof=mat(0xb87558);const floor=new THREE.Mesh(new THREE.CylinderGeometry(4,4,.3,8),mat(0xd5c4a0));floor.position.y=.15;g.add(floor);for(let i=0;i<6;i++){const a=i*Math.PI/3;const p=new THREE.Mesh(new THREE.CylinderGeometry(.16,.2,3.2,8),wood);p.position.set(Math.cos(a)*3,1.8,Math.sin(a)*3);p.position.y=1.8;g.add(p)}const top=new THREE.Mesh(new THREE.ConeGeometry(4.5,2.2,6),roof);top.position.y=4.5;top.castShadow=true;g.add(top);scene.add(g);landmarks.push(g)}
-function makeTower(x,z){const g=new THREE.Group();g.position.set(x,0,z);const stone=mat(0xd8c9a9),roof=mat(0x7d695b),glass=mat(0x91b9bd);const shaft=new THREE.Mesh(new THREE.CylinderGeometry(1.7,2.2,10,8),stone);shaft.position.y=5;shaft.castShadow=true;g.add(shaft);const cap=new THREE.Mesh(new THREE.ConeGeometry(2.2,2.5,8),roof);cap.position.y=11.2;g.add(cap);for(let y of [4,7,9]){const w=new THREE.Mesh(new THREE.BoxGeometry(.8,1.15,.12),glass);w.position.set(0,y,1.72);g.add(w)}const clock=new THREE.Mesh(new THREE.CircleGeometry(.65,24),mat(0xf4e8c9));clock.position.set(0,8.5,1.76);g.add(clock);scene.add(g);landmarks.push(g)}
-function makeBridge(x,z,rotation=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rotation;const wood=mat(0x9a7049),rail=mat(0xe0c99d);addBox(g,0,.45,0,13,.35,5,wood);for(let side of [-1,1]){addBox(g,0,1.5,side*2.35,13,.18,.18,rail);for(let i=-5;i<=5;i++)addBox(g,i*1.15,1,side*2.35,.16,1.2,.16,wood)}scene.add(g);landmarks.push(g)}
-function makeBarn(x,z){const g=new THREE.Group();g.position.set(x,0,z);addBox(g,0,2.2,0,9,4.4,7,mat(0xb96852));addBox(g,2.3,1.5,3.56,3.2,3,.12,mat(0xf1dfbd));const roof=new THREE.Mesh(new THREE.ConeGeometry(6.1,3.2,4),mat(0x554d49));roof.position.y=5.8;roof.rotation.y=Math.PI/4;roof.castShadow=true;g.add(roof);for(let x0 of [-2.7,2.7]){addBox(g,x0,2.8,3.63,.18,3.5,.12,mat(0xf1dfbd))}scene.add(g);landmarks.push(g)}
-function makeFountain(x,z){const g=new THREE.Group();g.position.set(x,0,z);const stone=mat(0xd7cfb9),water=mat(0x75b9c3,.3);const basin=new THREE.Mesh(new THREE.CylinderGeometry(3,3.3,.65,24),stone);basin.position.y=.35;g.add(basin);const pool=new THREE.Mesh(new THREE.CylinderGeometry(2.65,2.65,.08,24),water);pool.position.y=.7;g.add(pool);const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.35,.55,2,12),stone);pillar.position.y=1.5;g.add(pillar);const bowl=new THREE.Mesh(new THREE.CylinderGeometry(1.3,.5,.45,16),stone);bowl.position.y=2.65;g.add(bowl);scene.add(g);landmarks.push(g)}
-function makeArch(x,z,rotation=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rotation;const stone=mat(0xe5d6b8);for(let side of [-1,1]){const p=new THREE.Mesh(new THREE.BoxGeometry(.8,4.5,.8),stone);p.position.set(side*3,2.25,0);g.add(p)}const beam=new THREE.Mesh(new THREE.BoxGeometry(7,1,.9),stone);beam.position.y=4.6;g.add(beam);const cap=new THREE.Mesh(new THREE.ConeGeometry(4.4,1.1,4),mats.roof[2]);cap.position.y=5.65;cap.rotation.y=Math.PI/4;g.add(cap);scene.add(g);landmarks.push(g)}
-
-
-function makeLighthouse(x,z){const g=new THREE.Group();g.position.set(x,0,z);const white=mat(0xf0e9d8),red=mat(0xc96f5c),glass=mat(0xf8e6a5);const base=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.8,11,12),white);base.position.y=5.5;base.castShadow=true;g.add(base);for(let y of [3,7]){const band=new THREE.Mesh(new THREE.CylinderGeometry(2.22,2.22,.9,12),red);band.position.y=y;g.add(band)}const room=new THREE.Mesh(new THREE.CylinderGeometry(1.8,1.8,1.4,12),glass);room.position.y=11.7;g.add(room);const roof=new THREE.Mesh(new THREE.ConeGeometry(2.2,1.8,12),red);roof.position.y=13.3;g.add(roof);scene.add(g);landmarks.push(g)}
-function makeStation(x,z){const g=new THREE.Group();g.position.set(x,0,z);addBox(g,0,2.1,0,12,4.2,6,mat(0xe4d1ad));const roof=new THREE.Mesh(new THREE.ConeGeometry(8,3,4),mat(0x567b70));roof.position.y=5.6;roof.rotation.y=Math.PI/4;g.add(roof);for(let sx of [-4,0,4])addBox(g,sx,1.35,3.08,1.5,2.2,.12,mat(0x8db6bc));addBox(g,0,.8,3.15,1.2,1.6,.15,mat(0x795b43));scene.add(g);landmarks.push(g)}
-function makeGreenhouse(x,z){const g=new THREE.Group();g.position.set(x,0,z);const frame=mat(0x66866a),glass=mat(0xb5d9d2,.25);addBox(g,0,1.8,0,9,3.6,6,glass);for(let x0 of [-4.3,0,4.3])addBox(g,x0,1.8,0,.18,3.8,.18,frame);for(let z0 of [-2.8,2.8])addBox(g,0,1.8,z0,9,.18,.18,frame);const roof=new THREE.Mesh(new THREE.ConeGeometry(6.8,2.6,4),glass);roof.position.y=4.8;roof.rotation.y=Math.PI/4;g.add(roof);scene.add(g);landmarks.push(g)}
-function makeCat(){const g=new THREE.Group();const fur=mat(0xf1eee4,.95),pink=mat(0xd99b9c),dark=mat(0x4c4946),eye=mat(0x5c9b79);const body=new THREE.Mesh(new THREE.SphereGeometry(.65,16,12),fur);body.scale.set(1.25,.78,.85);body.position.y=.75;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.48,16,12),fur);head.position.set(0,1.28,.58);g.add(head);for(let side of [-1,1]){const ear=new THREE.Mesh(new THREE.ConeGeometry(.2,.48,4),fur);ear.position.set(side*.3,1.72,.58);ear.rotation.z=side*-.18;g.add(ear);const inner=new THREE.Mesh(new THREE.ConeGeometry(.1,.25,4),pink);inner.position.set(side*.3,1.7,.73);g.add(inner);const e=new THREE.Mesh(new THREE.SphereGeometry(.065,10,8),eye);e.position.set(side*.17,1.35,.98);g.add(e)}const nose=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),pink);nose.position.set(0,1.19,1.03);g.add(nose);const tail=new THREE.Mesh(new THREE.TorusGeometry(.38,.09,8,16,Math.PI*1.35),fur);tail.position.set(0,.95,-.75);tail.rotation.y=Math.PI/2;g.add(tail);g.position.set(32,0,22);scene.add(g);questCat=g}
-function resetQuest(){if(questCat){scene.remove(questCat);dispose(questCat);questCat=null}catFound=false;questStage=0;makeCat();$('quest').textContent='🐈 Квест 1: найди кошечку у дороги и отвези её домой!'}
-function collectSouvenir(item){const i=souvenirs.indexOf(item);if(i<0)return;scene.remove(item);dispose(item);souvenirs.splice(i,1);souvenirCount++;$('quest').textContent='✨ Сувениры: '+souvenirCount+'/18 · '+(questStage===0?'найди кошечку':questStage===1?'отвези кошечку домой':questStage===2?'найди фонтан':'исследуй мир')}
-function updateQuest(){for(let i=souvenirs.length-1;i>=0;i--){if(car.position.distanceTo(souvenirs[i].position)<5){collectSouvenir(souvenirs[i])}}if(questStage===0&&questCat&&car.position.distanceTo(questCat.position)<6){scene.remove(questCat);car.add(questCat);questCat.position.set(0,2.15,-.15);questCat.rotation.y=0;catFound=true;questStage=1;$('quest').textContent='🐈 Кошечка с тобой! Отвези её в домик у координат (-70, -50).'}if(questStage===1&&car.position.distanceTo(new THREE.Vector3(-70,0,-50))<10){if(questCat){car.remove(questCat);scene.remove(questCat);dispose(questCat);questCat=null}questStage=2;$('quest').textContent='⭐ Кошечка дома! Квест 2: прокатись к фонтану у координат (20, 165).'}if(questStage===2&&car.position.distanceTo(new THREE.Vector3(20,0,165))<12){questStage=3;$('quest').textContent='🎉 Отлично! Оба квеста пройдены. Сувениры: '+souvenirCount+'/18. Можно продолжать прогулку!'}}
-
-function makeCloud(x,y,z,s=1){const g=new THREE.Group();g.position.set(x,y,z);const cloudMat=mat(0xfffdf3,.98);for(const [px,py,pz,r] of [[0,0,0,2.7],[2.2,.35,0,2.1],[-2,.15,.1,1.9],[.8,1,.1,1.8]]){const puff=new THREE.Mesh(new THREE.SphereGeometry(r*s,12,10),cloudMat);puff.position.set(px*s,py*s,pz*s);g.add(puff)}scene.add(g);landmarks.push(g)}
-function makeSouvenir(x,z,index){const g=new THREE.Group();g.position.set(x,1.15,z);const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.8,0),mat(index%3===0?0xf4cf63:index%3===1?0x9bd3d0:0xd9a6c8,.35));g.add(crystal);const ring=new THREE.Mesh(new THREE.TorusGeometry(1.05,.09,8,24),mat(0xf6e8b7,.45));ring.rotation.x=Math.PI/2;g.add(ring);scene.add(g);souvenirs.push(g)}
-function makeRock(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);const rock=mat(0x858d83);for(let i=0;i<4;i++){const m=new THREE.Mesh(new THREE.DodecahedronGeometry((1.3+i*.25)*s,0),rock);m.position.set((i-1.5)*.8*s,.65*s+(i%2)*.35*s,(i%2)*.65*s);m.scale.y=.8;g.add(m)}scene.add(g);landmarks.push(g)}
-
-function makeMountain(x,z,height=75,width=105){
- const g=new THREE.Group();g.position.set(x,0,z);
- const rock=mat(0x82958d),shadowRock=mat(0x687d78),snow=mat(0xf4f5e9);
- const base=new THREE.Mesh(new THREE.ConeGeometry(width,height,7),rock);base.position.y=height/2-2;base.rotation.y=.35;g.add(base);
- const ridge=new THREE.Mesh(new THREE.ConeGeometry(width*.72,height*.78,7),shadowRock);ridge.position.set(width*.28,height*.34,-width*.12);ridge.rotation.y=.8;g.add(ridge);
- const cap=new THREE.Mesh(new THREE.ConeGeometry(width*.27,height*.27,7),snow);cap.position.set(-width*.12,height*.82,width*.08);cap.rotation.y=.35;g.add(cap);
- const cap2=new THREE.Mesh(new THREE.ConeGeometry(width*.19,height*.2,7),snow);cap2.position.set(width*.27,height*.68,-width*.12);cap2.rotation.y=.8;g.add(cap2);
- scene.add(g);landmarks.push(g);
-}
-function makeFruitTree(x,z,fruitColor=0xe34c42,scale=1){
- const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);
- const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.28,.42,2.7,9),mat(0x805638));trunk.position.y=1.35;g.add(trunk);
- const crown=new THREE.Mesh(new THREE.SphereGeometry(1.75,14,12),mat(0x39864b));crown.position.y=3.45;g.add(crown);
- const crown2=new THREE.Mesh(new THREE.SphereGeometry(1.2,12,10),mat(0x55a653));crown2.position.set(.9,3.55,.2);g.add(crown2);
- const fruitMat=mat(fruitColor,.48),leafMat=mat(0x2d713c);
- for(let i=0;i<9;i++){
-  const a=i*Math.PI*2/9,r=1.15+(i%3)*.17;
-  const fruit=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),fruitMat);
-  fruit.position.set(Math.cos(a)*r,2.75+(i%3)*.48,Math.sin(a)*r);g.add(fruit);
-  const leaf=new THREE.Mesh(new THREE.SphereGeometry(.09,7,6),leafMat);leaf.scale.set(1.8,.45,.8);leaf.position.set(fruit.position.x+.12,fruit.position.y+.2,fruit.position.z);g.add(leaf);
- }
- scene.add(g);landmarks.push(g);
-}
-function makePet(x,z,index){
- const names=['Пёсик','Котик','Кролик','Лисёнок','Панда','Медвежонок','Поросёнок','Овечка','Черепашка','Утёнок'];
- const colors=[0xc9945d,0x9b9690,0xf0e6d1,0xd87938,0xf0eee5,0x8b684f,0xf0a5ae,0xe8e5d9,0x57965b,0xf2d04d];
- const g=new THREE.Group(),fur=mat(colors[index]),dark=mat(index===4?0x252525:0x51483e),pink=mat(0xe99a9d),white=mat(0xffffff),beak=mat(0xe98b36),legs=[],ears=[];
- const body=new THREE.Mesh(new THREE.SphereGeometry(.72,14,11),fur);body.scale.set(1,.78,1.35);body.position.y=.78;g.add(body);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.53,14,12),fur);head.position.set(0,1.28,.78);g.add(head);
+let scene,camera,renderer,granny,clock=new THREE.Clock(),started=false,door,wateringCan,flowers=[],walkTime=0,move={x:0,z:0},actionCooldown=0,taskStep=0;
+const mat=(color,roughness=.92)=>new THREE.MeshStandardMaterial({color,roughness});
+const M={grass:mat(0x75a653),darkGrass:mat(0x4e813f),wood:mat(0x9a704c),wall:mat(0xf1dfbd),roof:mat(0x9c6254),cream:mat(0xffedcf),dress:mat(0x668d78),skin:mat(0xe9b99a),hair:mat(0xaaa69a),shoe:mat(0x594638),leaf:mat(0x56834b),glass: new THREE.MeshStandardMaterial({color:0x9ed3df,roughness:.25})};
+function box(parent,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function sphere(parent,x,y,z,r,m,sx=1,sy=1,sz=1){const o=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;parent.add(o);return o}
+function makeGranny(){
+ const g=new THREE.Group();g.position.set(0,0,4);scene.add(g);granny=g;
+ const torso=new THREE.Mesh(new THREE.CylinderGeometry(.34,.55,.95,16),M.dress);torso.position.y=1.35;torso.castShadow=true;g.add(torso);
+ const apron=box(g,0,1.32,.32,.52,.62,.045,mat(0xe8d8b8));
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.12,.13,.18,12),M.skin);neck.position.y=1.9;g.add(neck);
+ sphere(g,0,2.18,0,.39,M.skin,1,.98,.9);
+ // Soft grey hair, bun and simple friendly face
+ sphere(g,0,2.42,-.07,.39,M.hair,1,.7,.95);sphere(g,0,2.25,-.34,.16,M.hair,1,.9,.8);
+ sphere(g,-.15,2.2,.34,.045,mat(0x443d36));sphere(g,.15,2.2,.34,.045,mat(0x443d36));
+ sphere(g,0,2.08,.38,.055,mat(0xc98e78),.8,1,.7);
+ const smile=new THREE.Mesh(new THREE.TorusGeometry(.09,.012,6,16,Math.PI),mat(0x985e55));smile.position.set(0,2.01,.36);smile.rotation.z=Math.PI;g.add(smile);
+ const arms=[],legs=[];
  for(const side of [-1,1]){
-  const eye=new THREE.Mesh(new THREE.SphereGeometry(.065,8,7),dark);eye.position.set(side*.2,1.36,1.22);g.add(eye);
-  const leg=new THREE.Mesh(new THREE.SphereGeometry(.2,9,8),fur);leg.scale.set(.8,1.25,.8);leg.position.set(side*.43,.28,.48);g.add(leg);
-  const leg2=leg.clone();leg2.position.z=-.65;g.add(leg2);legs.push(leg,leg2);
-  const ear=new THREE.Mesh(index===2?new THREE.ConeGeometry(.18,.72,8):new THREE.SphereGeometry(.2,9,8),fur);
-  ear.position.set(side*.34,1.76,.72);if(index===2)ear.rotation.z=side*-.12;ear.scale.x=index===2?.72:1;g.add(ear);ears.push(ear);
-  if(index===1||index===2||index===3){const inner=new THREE.Mesh(new THREE.SphereGeometry(.09,8,7),pink);inner.position.set(side*.34,1.72,.87);g.add(inner)}
+  const arm=new THREE.Group();arm.position.set(side*.39,1.68,0);g.add(arm);
+  const sleeve=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,.56,10),M.dress);sleeve.position.y=-.23;sleeve.rotation.z=side*-.18;arm.add(sleeve);
+  sphere(arm,0,-.55,.02,.12,M.skin);arms.push(arm);
+  const leg=new THREE.Group();leg.position.set(side*.2,.88,0);g.add(leg);
+  const shin=new THREE.Mesh(new THREE.CylinderGeometry(.105,.11,.52,10),mat(0x776b5a));shin.position.y=-.25;leg.add(shin);
+  const shoe=box(leg,0,-.52,.1,.22,.14,.34,M.shoe);legs.push(leg);
  }
- if(index===9){const bill=new THREE.Mesh(new THREE.ConeGeometry(.18,.42,8),beak);bill.rotation.x=Math.PI/2;bill.position.set(0,1.2,1.3);g.add(bill)}
- else {const nose=new THREE.Mesh(new THREE.SphereGeometry(.1,8,7),index===4?dark:pink);nose.position.set(0,1.18,1.27);g.add(nose)}
- if(index===4){for(const side of [-1,1]){const patch=new THREE.Mesh(new THREE.SphereGeometry(.14,8,7),dark);patch.scale.set(1,.8,.45);patch.position.set(side*.2,1.38,1.12);g.add(patch)}}
- if(index===8){const shell=new THREE.Mesh(new THREE.SphereGeometry(.78,12,9),mat(0x39734a));shell.scale.set(1,.65,1.2);shell.position.y=1.05;g.add(shell)}
- // Отличительные детали каждого питомца.
- if(index===0){const collar=new THREE.Mesh(new THREE.TorusGeometry(.38,.07,8,18),mat(0x5b9fc0));collar.position.set(0,.95,.9);collar.rotation.x=Math.PI/2;g.add(collar)}
- if(index===1){for(const side of [-1,1])for(let k=0;k<3;k++){const whisker=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.42,5),white);whisker.rotation.z=(k-1)*.18;whisker.position.set(side*(.35+k*.025),1.16,.98);g.add(whisker)}}
- if(index===2){for(const side of [-1,1]){const tooth=new THREE.Mesh(new THREE.BoxGeometry(.09,.16,.07),white);tooth.position.set(side*.07,1.08,1.27);g.add(tooth)}}
- if(index===3){const chest=new THREE.Mesh(new THREE.SphereGeometry(.39,10,8),mat(0xffe6c6));chest.scale.set(.8,1,.4);chest.position.set(0,.82,.92);g.add(chest)}
- if(index===5){const muzzle=new THREE.Mesh(new THREE.SphereGeometry(.23,10,8),mat(0xc9a98b));muzzle.position.set(0,1.16,1.18);g.add(muzzle)}
- if(index===6){const snout=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),pink);snout.scale.set(1,.72,.55);snout.position.set(0,1.2,1.22);g.add(snout);for(const side of [-1,1]){const nostril=new THREE.Mesh(new THREE.SphereGeometry(.035,6,5),dark);nostril.position.set(side*.08,1.22,1.34);g.add(nostril)}}
- if(index===7){for(let i=0;i<7;i++){const curl=new THREE.Mesh(new THREE.SphereGeometry(.2,8,7),white);const a=i*Math.PI*2/7;curl.position.set(Math.cos(a)*.58,1.45,Math.sin(a)*.58+.35);g.add(curl)}}
- if(index===8){for(let i=0;i<5;i++){const spot=new THREE.Mesh(new THREE.CircleGeometry(.11,8),mat(0x9bc77c));spot.position.set(Math.cos(i*1.25)*.43,1.52,Math.sin(i*1.25)*.43);spot.lookAt(0,2,0);g.add(spot)}}
- if(index===9){for(const side of [-1,1]){const wing=new THREE.Mesh(new THREE.SphereGeometry(.27,9,7),mat(0xffe58a));wing.scale.set(.55,1,.85);wing.position.set(side*.64,.9,-.05);g.add(wing)}}
- const tail=new THREE.Mesh(new THREE.SphereGeometry(index===3?.24:.16,8,7),fur);tail.position.set(0,.95,-.95);g.add(tail);
- g.position.set(x,0,z);g.rotation.y=(index%4)*.7;
- g.userData.petName=names[index];g.userData.legs=legs;g.userData.head=head;g.userData.body=body;g.userData.ears=ears;g.userData.tail=tail;g.userData.vy=0;g.userData.stumbleIn=6+index*.7;g.userData.fallState=0;g.userData.groundTime=0;g.userData.phase=0;g.userData.twitchSeed=index*1.7;return g;
+ g.userData={arms,legs,torso};return g;
 }
-function makeLushGrass(){
- const bladeGeo=new THREE.ConeGeometry(.075,.52,4),bladeMat=mat(0x477f35);
- const field=new THREE.InstancedMesh(bladeGeo,bladeMat,8500),dummy=new THREE.Object3D();
- const bladeMats=[bladeMat,mat(0x68a94f),mat(0x3f873e),mat(0x82b95d)];
- for(let i=0;i<8500;i++){
-  const x=(Math.random()-.5)*900,z=(Math.random()-.5)*900;
-  if(Math.abs(x)<11)x+=18;if(Math.abs(z)<11)z+=18;
-  dummy.position.set(x,.16+Math.random()*.08,z);dummy.rotation.set((Math.random()-.5)*.16,Math.random()*Math.PI,(Math.random()-.5)*.16);
-  const s=.45+Math.random()*1.25;dummy.scale.set(.65*s,s,.65*s);dummy.updateMatrix();field.setMatrixAt(i,dummy.matrix);field.setColorAt(i,new THREE.Color([0x477f35,0x5c9140,0x39752f,0x78a64b][i%4]));
- }
- field.instanceMatrix.needsUpdate=true;scene.add(field);landmarks.push(field);
+function makeHouse(){
+ const h=new THREE.Group();h.position.set(-5,0,-8);scene.add(h);
+ box(h,0,1.55,0,7,3.1,5.5,M.wall);
+ const roof=new THREE.Group();roof.position.y=3.1;h.add(roof);
+ const left=box(roof,-1.8,.72,0,4.2,.22,6.1,M.roof);left.rotation.z=-.55;
+ const right=box(roof,1.8,.72,0,4.2,.22,6.1,M.roof);right.rotation.z=.55;
+ box(h,0,1.2,2.79,1.15,2.35,.16,M.wood);door=box(h,0,1.2,2.9,.92,2.15,.08,mat(0x80563c));
+ sphere(h,.31,1.2,2.98,.07,mat(0xe5bd67));
+ for(const x of [-2.25,2.25]){box(h,x,2,2.8,1.25,1.1,.12,M.wood);box(h,x,2,2.89,1.03,.88,.05,M.glass);box(h,x,2,2.93,.08,.92,.04,M.cream);box(h,x,2,2.93,1.08,.07,.04,M.cream)}
+ box(h,-2.5,4.15,-1.4,.7,1.5,.7,M.roof);
+ box(h,0,.18,3.5,8,.35,1.2,M.wood);
+ // porch posts and warm lamp
+ for(const x of [-3,3])box(h,x,1.5,3.1,.16,3,.16,M.wood);
+ sphere(h,0,2.7,3.5,.16,mat(0xffd77b));
+ // little chimney
+ return h;
 }
-function makeSunnySky(){
- const sunMat=new THREE.MeshBasicMaterial({color:0xffe58a});
- const sunBall=new THREE.Mesh(new THREE.SphereGeometry(17,24,20),sunMat);sunBall.position.set(-250,185,-410);scene.add(sunBall);landmarks.push(sunBall);
- const halo=new THREE.Mesh(new THREE.SphereGeometry(24,20,16),new THREE.MeshBasicMaterial({color:0xffe9a6,transparent:true,opacity:.2,depthWrite:false}));
- halo.position.copy(sunBall.position);scene.add(halo);landmarks.push(halo);
+function makeTree(x,z,scale=1){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18*scale,.28*scale,1.8*scale,9),M.wood);trunk.position.y=.9*scale;g.add(trunk);for(let i=0;i<5;i++){const a=i*Math.PI*2/5;sphere(g,Math.cos(a)*.5*scale,2*scale,Math.sin(a)*.5*scale,.78*scale,M.leaf,.95,1,.95)}sphere(g,0,2.5*scale,0,.72*scale,M.leaf);return g}
+function makeGarden(){
+ // grass and stepping-stone path
+ box(scene,0,-.2,0,200,.3,200,M.grass);
+ const path=mat(0xc8b995);for(let i=0;i<7;i++){const stone=new THREE.Mesh(new THREE.CylinderGeometry(.7,.75,.12,8),path);stone.position.set(-1.5,-.01,5-i*1.6);scene.add(stone)}
+ for(const x of [-10,10])for(const z of [-8,1,10,18])makeTree(x,z,.8+Math.random()*.35);
+ for(let i=0;i<16;i++){const x=-9+(i%8)*2.5,z=4+Math.floor(i/8)*3;const stem=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.48,6),M.darkGrass);stem.position.set(x,.24,z);scene.add(stem);const color=[0xe9a4ad,0xf2d46f,0xf5eee0,0xbda6dc][i%4];const flower=sphere(scene,x,.52,z,.17,mat(color),1,.7,1);flowers.push(flower);for(let p=0;p<5;p++){const a=p*Math.PI*2/5;sphere(scene,x+Math.cos(a)*.16,.52,z+Math.sin(a)*.16,.11,mat(color),1,.7,1)}}
+ // white fence around the yard
+ for(let x=-13;x<=13;x+=1.3){box(scene,x,.55,13,.12,1.1,.12,M.cream);box(scene,x,.85,13,.18,.12,.18,M.cream)}
+ box(scene,0,.75,13,26,.12,.12,M.cream);box(scene,0,.35,13,26,.12,.12,M.cream);
+ for(let z=-12;z<=13;z+=1.3){for(const x of [-13,13])box(scene,x,.55,z,.12,1.1,.12,M.cream)}
+ box(scene,-13,.75,.5,.12,.12,25,M.cream);box(scene,13,.75,.5,.12,.12,25,M.cream);
 }
-function makeEnhancedScenery(){
- makeSunnySky();makeLushGrass();
- const mountainSpots=[[-500,-480,100,130],[-300,-520,78,115],[-70,-535,105,135],[180,-510,90,120],[430,-470,115,145],[-520,-180,85,115],[520,-130,95,125],[-520,190,110,140],[520,210,100,130],[-420,470,105,135],[-170,510,90,120],[110,520,115,145],[390,485,100,130]];
- for(const p of mountainSpots)makeMountain(...p);
- const fruitSpots=[[-145,35],[-130,65],[-105,72],[-90,42],[-45,70],[45,72],[75,85],[105,70],[145,40],[165,70],[-190,-35],[-165,-65],[125,-25],[155,-45],[-260,110],[250,115],[275,75],[-280,-180],[280,-210],[15,245],[65,265],[-90,250],[190,260],[-220,275]];
- const fruitColors=[0xe34c42,0xf0a23c,0xc94f77,0xe7bd43];
- fruitSpots.forEach((p,i)=>makeFruitTree(p[0],p[1],fruitColors[i%fruitColors.length],.8+(i%3)*.12));
- const petSpots=[[-22,18],[22,22],[-45,-35],[48,-38],[-85,105],[95,105],[-145,145],[155,145],[5,205],[210,-80]];
- petSpots.forEach((p,i)=>makePet(p[0],p[1],i));
+function makeInteriorHint(){const rug=box(scene,-5,.015,-8,3.8,.04,2.8,mat(0xb96e62));rug.position.y=.02;const table=box(scene,-5,1.05,-7.2,1.7,.16,1.1,M.wood);for(const x of [-.7,.7])for(const z of [-.4,.4])box(scene,-5+x,.52,-7.2+z,.12,1,.12,M.wood);sphere(scene,-5,1.23,-7.2,.16,mat(0xd9a85d));}
+function setup(){
+ renderer=new THREE.WebGLRenderer({canvas:$('world'),antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ scene=new THREE.Scene();scene.background=new THREE.Color(0xb9d8e8);scene.fog=new THREE.Fog(0xb9d8e8,35,100);
+ camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,180);
+ scene.add(new THREE.HemisphereLight(0xfff4dc,0x59744a,2));
+ const sun=new THREE.DirectionalLight(0xffe6bf,2.1);sun.position.set(-15,25,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+ makeGarden();makeHouse();makeInteriorHint();makeGranny();
+ // clouds and distant soft hills
+ for(let i=0;i<7;i++){const hill=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),mat(0x8eae77));hill.position.set((i-3)*18,-2,-32-Math.random()*12);hill.scale.set(12,5,8);scene.add(hill)}
+ camera.position.set(0,5,12);camera.lookAt(granny.position);
 }
-
-function makeDock(x,z,rotation=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rotation;const wood=mat(0x9b754f);for(let i=-2;i<=2;i++){const plank=new THREE.Mesh(new THREE.BoxGeometry(2.2,.22,12),wood);plank.position.set(i*2.15,.45,0);g.add(plank)}for(let side of [-1,1])for(let i=-2;i<=2;i++){const post=new THREE.Mesh(new THREE.CylinderGeometry(.16,.2,1.5,8),wood);post.position.set(side*4.5,.7,i*2.4);g.add(post)}scene.add(g);landmarks.push(g)}
-function makeWorld(type){clearWorld();world=type;scene.background.set(type==='lake'||type==='seaside'?0xb8dce8:type==='village'||type==='autumn'?0xd9d8c8:type==='mountain'?0xc5d5e0:0xb9d8e8);scene.fog.color.copy(scene.background);const ground=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),mats.grass);ground.rotation.x=-Math.PI/2;ground.name='terrain';ground.receiveShadow=false;scene.add(ground);
- roadsGroup=new THREE.Group();roadsGroup.name='roads';scene.add(roadsGroup);
- makeRoad([[-95,12],[-65,-18],[-28,-24],[0,0],[24,28],[58,34],[95,5],[120,-28]],9);
- makeRoad([[-8,2],[-28,25],[-48,55],[-30,88],[0,110],[36,92],[50,60]],7);
- makeRoad([[5,5],[32,-18],[58,-52],[88,-72],[112,-65]],7);
- makeRoad([[-4,0],[-38,-4],[-72,8],[-105,34],[-125,60]],7);
- makeRoad([[-210,-180],[-130,-220],[-30,-205],[80,-220],[190,-170],[225,-70],[205,40],[230,150],[155,220],[40,205],[-70,225],[-190,175],[-225,70],[-210,-50],[-210,-180]],9);
- makeRoad([[-300,0],[-250,30],[-190,15],[-145,-25],[-90,-65],[-25,-80],[45,-65],[105,-20],[165,0],[250,-10],[310,-55]],7);
- makeRoad([[0,-300],[35,-240],[15,-170],[-25,-110],[-10,-40],[35,25],[65,100],[30,175],[55,250],[10,310]],7);
- makeRoad([[-330,270],[-260,220],[-210,160],[-145,125],[-80,150],[-10,190],[65,170],[135,125],[205,135],[280,190],[340,250]],7);
- if(type==='lake'||type==='seaside'){const water=new THREE.Mesh(new THREE.CircleGeometry(28,64),mat(0x789f9b,.3));water.rotation.x=-Math.PI/2;water.position.set(type==='seaside'?125:65,.04,type==='seaside'?-105:-75);if(type==='seaside')water.scale.set(2.7,1.8,1);scene.add(water);landmarks.push(water);for(let i=0;i<12;i++)addTree(40+i*5,-42-i%3*8,1.1);makeDock(type==='seaside'?125:65,type==='seaside'?-72:-42,.1)}
- if(type==='village'||type==='autumn'){for(let i=0;i<15;i++)house(-65+(i%5)*17,45+Math.floor(i/5)*17,.72+((i%2)*.12))}
- if(type==='meadow'||type==='autumn'){for(let i=0;i<65;i++){let x=(Math.random()-.5)*1080,z=(Math.random()-.5)*1080;if(Math.abs(x)<13&&Math.abs(z)<18)continue;addFlower(x,z)}}
- for(let i=0;i<85;i++){let x=(Math.random()-.5)*1080,z=(Math.random()-.5)*1080;if(Math.abs(x)<13&&Math.abs(z)<18)continue;if((type==='lake'||type==='seaside')&&Math.hypot(x-(type==='seaside'?125:65),z+(type==='seaside'?105:75))<55)continue;addTree(x,z,.65+Math.random()*.75)}
- if(type!=='village'){house(-70,-50,1.15);house(82,52,1.05);house(-105,90,.9)}
- for(let i=0;i<9;i++)makeCloud(-420+i*105,42+(i%3)*8,-330+(i%4)*190,.8+(i%3)*.18);makeWindmill(-145,-95);makeWindmill(185,165);makeGazebo(115,45);makeTower(-230,35);makeBridge(65,-75,.25);makeBridge(-35,120,-.3);makeFountain(20,165);makeArch(-95,-150,.5);makeBarn(145,-125);makeLighthouse(285,-175);makeStation(-285,185);makeGreenhouse(205,35);house(255,80,1.25);house(-260,-115,1.1);makeGazebo(-185,205);makeTower(285,225);makeBridge(-210,-235,.7);makeArch(230,-260,-.4);makeFountain(-310,-40);makeBarn(-160,285);makeGreenhouse(315,5);if(type==='mountain'){for(let i=0;i<26;i++)makeRock(-360+(i%7)*115,-320+Math.floor(i/7)*155,.8+(i%3)*.35);makeTower(0,-260);makeBridge(90,80,.8);makeGazebo(-170,40)}if(type==='seaside'){makeLighthouse(245,-155);makeDock(-90,130,-.3);makeGazebo(30,-190);makeArch(210,160,.2)}if(type==='autumn'){for(let i=0;i<24;i++)makeRock(-300+(i%6)*110,180+Math.floor(i/6)*65,.5);makeWindmill(260,-220);makeFountain(-20,-185);makeStation(180,245)}
- souvenirCount=0;for(let i=0;i<18;i++){const x=-260+(i%6)*104+(i%2)*18,z=-235+Math.floor(i/6)*205+(i%3)*17;makeSouvenir(x,z,i)}const sign=addBox(scene,0,0,0,.1,.1,.1,mat(0xffffff));sign.visible=false;landmarks.push(sign);
- $('place').textContent=worldNames[type];resetQuest();if(car)resetCar();
+function setTask(t){$('task').textContent=t}
+function interact(){
+ if(!started||actionCooldown>0)return;actionCooldown=.5;
+ const pos=granny.position;
+ if(taskStep===0){setTask('🌷 Ты полила цветы. Они стали ярче! Пройдись к дому и загляни на крыльцо.');taskStep=1;return}
+ if(taskStep===1){door.rotation.y=door.rotation.y===0?-.8:0;setTask('🏡 Дверь тихонько открылась. Дома тепло и уютно. Можно продолжать прогулку.');taskStep=2;return}
+ setTask('☕ Неспешный день продолжается. Можно гулять по саду, подходить к дому и любоваться цветами.');}
+function update(dt){
+ actionCooldown=Math.max(0,actionCooldown-dt);
+ const dir=new THREE.Vector3(move.x,0,move.z);if(dir.lengthSq()>0){dir.normalize();const angle=Math.atan2(dir.x,dir.z);granny.rotation.y=THREE.MathUtils.lerp(granny.rotation.y,angle,Math.min(1,dt*10));granny.position.addScaledVector(dir,dt*3.3);walkTime+=dt*9;const u=granny.userData;u.legs.forEach((l,i)=>{l.rotation.x=Math.sin(walkTime+i*Math.PI)*.65});u.arms.forEach((a,i)=>{a.rotation.x=-Math.sin(walkTime+i*Math.PI)*.48});u.torso.position.y=1.35+Math.abs(Math.sin(walkTime*2))*.035;}else{const u=granny.userData;u.legs.forEach(l=>l.rotation.x=THREE.MathUtils.damp(l.rotation.x,0,9,dt));u.arms.forEach(a=>a.rotation.x=THREE.MathUtils.damp(a.rotation.x,0,9,dt));u.torso.position.y=THREE.MathUtils.damp(u.torso.position.y,1.35,8,dt)}
+ granny.position.x=THREE.MathUtils.clamp(granny.position.x,-11.5,11.5);granny.position.z=THREE.MathUtils.clamp(granny.position.z,-13,11.5);
+ const back=new THREE.Vector3(Math.sin(granny.rotation.y),0,Math.cos(granny.rotation.y)).multiplyScalar(-7);const target=granny.position.clone().add(new THREE.Vector3(back.x,4.2,back.z));camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(granny.position.x,1.3,granny.position.z);
+ $('place').textContent=granny.position.distanceTo(new THREE.Vector3(-5,0,-8))<5?'🏡 Рядом с домом':'🌷 Сад бабушки';
 }
-function makeCar(){
- car=new THREE.Group();const body=new THREE.Group();car.add(body);carBody=body;
- const paint=mat(palette[carColor],.32),glass=mat(0x9fc8d0,.2),dark=mat(0x252d30,.75),chrome=mat(0xc8c9bd,.35),lamp=mat(0xfff0c4,.25),tail=mat(0xc94d3e,.3),rubber=mat(0x202426,.95);
- // Distinct silhouettes: rounded vintage car, sporty coupe, pickup and roomy taxi.
- if(carColor==='red'){
-  const shell=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),paint);shell.scale.set(1.13,.53,2.02);shell.position.y=.83;body.add(shell);
-  const cabin=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),paint);cabin.scale.set(.88,.64,1.02);cabin.position.set(0,1.37,-.25);body.add(cabin);
-  const wind=new THREE.Mesh(new THREE.BoxGeometry(1.35,.55,.06),glass);wind.position.set(0,1.35,.28);body.add(wind);
- }else if(carColor==='blue'){
-  addBox(body,0,.72,0,2.2,.55,4.35,paint);addBox(body,0,1.02,1.25,2.08,.32,1.35,paint);addBox(body,0,.99,-1.55,2.05,.34,1.05,paint);
-  const roof=new THREE.Mesh(new THREE.BoxGeometry(1.72,.8,1.9),paint);roof.position.set(0,1.48,-.35);body.add(roof);
-  const wind=new THREE.Mesh(new THREE.BoxGeometry(1.5,.57,.06),glass);wind.position.set(0,1.5,.65);body.add(wind);
-  addBox(body,0,.45,2.24,2.18,.16,.28,dark);
- }else if(carColor==='green'){
-  addBox(body,0,.76,0,2.25,.68,4.15,paint);addBox(body,0,1.18,1.15,2.12,.35,1.5,paint);
-  addBox(body,0,1.48,-.5,1.8,.92,1.65,paint);addBox(body,0,1.55,.18,1.56,.63,.055,glass);
-  addBox(body,0,.88,-1.55,1.98,.16,1.12,mat(0x806044));
-  for(let side of [-1,1])addBox(body,side*.96,1.16,-1.55,.12,.55,1.18,paint);
- }else{
-  addBox(body,0,.78,0,2.28,.72,4.3,paint);addBox(body,0,1.42,-.25,1.95,1.05,2.35,paint);
-  addBox(body,0,1.49,.98,1.72,.72,.055,glass);addBox(body,0,1.49,-1.45,1.7,.72,.055,glass);
-  addBox(body,0,1.06,2.17,1.3,.18,.07,mat(0xf8f1d9));
- }
- for(let side of [-1,1]){
-  if(carColor!=='red'){const sw=new THREE.Mesh(new THREE.BoxGeometry(.055,.48,1.22),glass);sw.position.set(side*.91,1.52,-.35);body.add(sw)}
-  addBox(body,side*1.12,1.23,-.3,.08,.08,1.65,chrome);
-  const mirror=new THREE.Group();mirror.position.set(side*1.14,1.48,.67);addBox(mirror,0,0,0,.28,.2,.3,paint);body.add(mirror);
-  addBox(body,side*.73,.82,2.08,.43,.25,.12,lamp);addBox(body,side*.73,.82,-2.08,.43,.23,.12,tail);
-  for(let z of [-1.28,1.28]){const wg=new THREE.Group();wg.position.set(side*1.12,.48,z);wg.rotation.z=Math.PI/2;wg.add(new THREE.Mesh(new THREE.CylinderGeometry(.46,.46,.32,24),rubber));const hub=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.34,16),chrome);wg.add(hub);car.add(wg)}
- }
- addBox(body,0,.68,2.12,.95,.28,.12,dark);addBox(body,0,.48,2.13,2.05,.16,.18,chrome);
- // Маленькая жёлтая уточка-пассажир с клювом и глазками.
- const yellowDuck=mat(0xf2c84b),orangeDuck=mat(0xe88b3b),blackDuck=mat(0x242424);
- const tummy=new THREE.Mesh(new THREE.SphereGeometry(.24,12,10),yellowDuck);tummy.scale.set(.85,1,.75);tummy.position.set(.35,1.22,-.15);body.add(tummy);
- const duckHead=new THREE.Mesh(new THREE.SphereGeometry(.17,12,10),yellowDuck);duckHead.position.set(.35,1.49,-.02);body.add(duckHead);
- const beak=new THREE.Mesh(new THREE.ConeGeometry(.09,.2,8),orangeDuck);beak.rotation.x=Math.PI/2;beak.position.set(.35,1.47,.16);body.add(beak);
- for(let s of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.025,8,6),blackDuck);eye.position.set(.29+s*.08,1.53,.1);body.add(eye)}
- car.position.set(0,0,0);scene.add(car)
-}
-function resetCar(){if(!car)return;car.position.set(0,0,0);car.rotation.y=0;speed=0;jumpY=0;jumpV=0}
-function resetCamera(){camera.position.set(0,10,-18);cameraLook.set(0,1.4,7);camera.lookAt(cameraLook)}
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(socket&&socket.connected&&multiplayerRoom&&car){networkTimer+=dt;if(networkTimer>.1){networkTimer=0;socket.emit('player:update',{x:car.position.x,y:car.position.y,z:car.position.z,rotation:car.rotation.y,color:carColor,world});}}if(car){if(jumpV!==0||jumpY>0){jumpV-=19*dt;jumpY+=jumpV*dt;if(jumpY<0){jumpY=0;jumpV=0}}if(throttle){speed=Math.min(speed+dt*20,30)}else if(reverse){speed=Math.max(speed-dt*16,-10)}else speed*=Math.pow(.965,dt*60);if(Math.abs(speed)<.03)speed=0;car.rotation.y-=steer*dt*(.48+Math.abs(speed)*.025);const dir=new THREE.Vector3(Math.sin(car.rotation.y),0,Math.cos(car.rotation.y));car.position.addScaledVector(dir,speed*dt);const terrain=scene.getObjectByName('terrain');if(terrain){terrain.position.x=car.position.x;terrain.position.z=car.position.z}updateEndlessRoads();if(petCompanion){
- const p=petCompanion,u=p.userData;
- const forwardToPet=new THREE.Vector3(Math.sin(car.rotation.y),0,Math.cos(car.rotation.y));
- const sideToPet=new THREE.Vector3(forwardToPet.z,0,-forwardToPet.x);
- const petTarget=car.position.clone().addScaledVector(forwardToPet,1.4).addScaledVector(sideToPet,2.2);
- const moving=Math.abs(speed)>.6;
- u.phase+=dt*(moving?Math.min(18,6+Math.abs(speed)*.8):2);
- // Пока питомец падает или лежит, он остаётся на месте и не догоняет машинку.
- if(u.fallState===0){
-  const follow=1-Math.exp(-4.2*dt);
-  p.position.x+=(petTarget.x-p.position.x)*follow;
-  p.position.z+=(petTarget.z-p.position.z)*follow;
-  p.position.y=THREE.MathUtils.damp(p.position.y,moving?.06+Math.abs(Math.sin(u.phase*2))*.12:0,8,dt);
-  p.rotation.z=THREE.MathUtils.damp(p.rotation.z,0,5,dt);
-  p.rotation.x=THREE.MathUtils.damp(p.rotation.x,0,5,dt);
-  u.stumbleIn-=dt;
-  if(u.stumbleIn<=0){
-   u.fallState=1;u.vy=2.6;u.stumbleIn=9+Math.random()*7;
-   u.roll=(Math.random()<.5?-1:1)*(1.15+Math.random()*.35);
-  }
-  const stride=moving?Math.sin(u.phase):0;
-  u.legs.forEach((leg,n)=>{leg.rotation.x=moving?Math.sin(u.phase+(n%2)*Math.PI)*.9:Math.sin(u.phase*.6+n)*.06;leg.rotation.z=moving?Math.cos(u.phase+(n%2)*Math.PI)*.12:0;});
-  u.body.rotation.x=moving?-.08+Math.sin(u.phase*2)*.09:Math.sin(u.phase)*.015;
-  u.body.rotation.z=moving?Math.sin(u.phase)*.075:0;
-  u.head.rotation.x=(moving?-.09:0)+Math.sin(u.phase*1.7)*.11;
-  u.head.rotation.z=Math.sin(u.phase*1.3)*.045;
-  u.ears.forEach((ear,n)=>{ear.rotation.z=(n===0?-.12:.12)+Math.sin(u.phase*2.1+n)*.18*(moving?1:.25);});
-  u.tail.rotation.x=Math.sin(u.phase*2.8)*.48;
-  u.tail.rotation.z=Math.sin(u.phase*1.6)*.18;
-  p.rotation.y=THREE.MathUtils.damp(p.rotation.y,car.rotation.y,6,dt);
- }else if(u.fallState===1){
-  // Простое действие гравитации и мягкое приземление.
-  u.vy-=14*dt;p.position.y+=u.vy*dt;
-  p.rotation.z=THREE.MathUtils.damp(p.rotation.z,u.roll,7,dt);
-  p.rotation.x=THREE.MathUtils.damp(p.rotation.x,.9,6,dt);
-  if(p.position.y<=0){
-   p.position.y=0;u.vy=0;u.fallState=2;u.groundTime=2;
-   p.rotation.z=u.roll;p.rotation.x=1.05;
-  }
-  u.legs.forEach((leg,n)=>{leg.rotation.x=Math.sin(u.phase*2+n*2)*.22;});
- }else{
-  // Две секунды лежит на месте и слегка шевелит лапами и головой.
-  u.groundTime-=dt;
-  const twitch=Math.sin((2-u.groundTime)*19+u.twitchSeed);
-  p.position.y=0;
-  p.rotation.z=u.roll+twitch*.055;
-  p.rotation.x=1.05+Math.sin((2-u.groundTime)*15+u.twitchSeed)*.035;
-  u.legs.forEach((leg,n)=>{leg.rotation.x=Math.sin((2-u.groundTime)*22+n*2.1+u.twitchSeed)*.48;});
-  u.head.rotation.x=Math.sin((2-u.groundTime)*17)*.13;
-  u.tail.rotation.x=Math.sin((2-u.groundTime)*20)*.25;
-  if(u.groundTime<=0){
-   u.fallState=0;
-   p.rotation.set(0,p.rotation.y,0);p.position.y=0;
-  }
- }
- if(u.fallState!==0)p.rotation.y=THREE.MathUtils.damp(p.rotation.y,car.rotation.y,6,dt);
-}carBody.rotation.z=THREE.MathUtils.damp(carBody.rotation.z,-steer*.09,5,dt);const forward=new THREE.Vector3(Math.sin(car.rotation.y),0,Math.cos(car.rotation.y));car.position.y=jumpY;const target=car.position.clone().addScaledVector(forward,-17);target.y+=10;camera.position.lerp(target,1-Math.pow(.0005,dt));const lookTarget=car.position.clone().addScaledVector(forward,7);lookTarget.y+=1.5;cameraLook.lerp(lookTarget,1-Math.pow(.0001,dt));camera.lookAt(cameraLook);updateQuest();for(const f of flowers)f.rotation.z=Math.sin(clock.elapsedTime*1.5+f.position.x)*.04;for(const s of souvenirs){s.rotation.y+=dt*.8;s.position.y=1.15+Math.sin(clock.elapsedTime*2+s.position.x)*.18;}}renderer.render(scene,camera)} 
-function doJump(){if(started&&jumpY<=.01)jumpV=8.5}
-function doQuack(){const q=$('quest');q.textContent='🦆 Кря-кря! Утка сообщает: чай готов, пирожки на подходе!';setTimeout(()=>{if(questStage===0)q.textContent='🐈 Квест 1: найди кошечку у дороги и отвези её домой!'},3200)}
-$('jump').addEventListener('pointerdown',e=>{e.preventDefault();doJump()});$('quack').onclick=doQuack;
-function setSteer(v){steer=v}function hold(id,v){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();setSteer(v)});['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>setSteer(0)))}
-hold('left',-1);hold('right',1);
-const touchRaycaster=new THREE.Raycaster(),touchPointer=new THREE.Vector2();
-$('world').addEventListener('pointerdown',e=>{if(!started||$('overlay').style.display!=='none'||$('petsPanel').style.display==='grid'||$('multiPanel').style.display==='grid')return;touchPointer.x=e.clientX/innerWidth*2-1;touchPointer.y=-(e.clientY/innerHeight)*2+1;touchRaycaster.setFromCamera(touchPointer,camera);const hits=touchRaycaster.intersectObjects([...souvenirs,...landmarks,...trees,...flowers],true);if(!hits.length)return;let obj=hits[0].object;while(obj.parent&&obj.parent!==scene)obj=obj.parent;if(souvenirs.includes(obj)){collectSouvenir(obj);$('tip').textContent='✨ Ты подобрал сувенир!';}else if(trees.includes(obj)){$('tip').textContent='🌳 Дерево! Можно исследовать мир вокруг него.';}else if(flowers.includes(obj)){$('tip').textContent='🌼 Красивый цветок в долине!';}else{$('tip').textContent='👋 Ты коснулся объекта в мире. Исследуй его поближе!';}});
-$('world').addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!started)return;const x=(e.clientX/innerWidth-.5)*2;const dead=.06;steer=Math.abs(x)<dead?0:THREE.MathUtils.clamp(((x-Math.sign(x)*dead)/(1-dead))*1.65,-1,1)});
-$('world').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')steer=0});
-$('gas').addEventListener('pointerdown',e=>{e.preventDefault();throttle=1});['pointerup','pointercancel','pointerleave'].forEach(ev=>$('gas').addEventListener(ev,()=>throttle=0));$('brake').addEventListener('pointerdown',e=>{e.preventDefault();reverse=1});['pointerup','pointercancel','pointerleave'].forEach(ev=>$('brake').addEventListener(ev,()=>reverse=0));
-addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();doJump()}if(['ArrowUp','w','W'].includes(e.key))throttle=1;if(['ArrowDown','s','S'].includes(e.key))reverse=1;if(['ArrowLeft','a','A'].includes(e.key))steer=-1;if(['ArrowRight','d','D'].includes(e.key))steer=1});addEventListener('keyup',e=>{if(['ArrowUp','w','W'].includes(e.key))throttle=0;if(['ArrowDown','s','S'].includes(e.key))reverse=0;if(['ArrowLeft','a','A','ArrowRight','d','D'].includes(e.key))steer=0});
-
-function setMultiStatus(text){$('multiStatus').textContent=text}
-function makeRemoteCar(player){
- const g=new THREE.Group(),paint=mat(palette[player.color]||palette.red,.38),glass=mat(0x9fc8d0,.3),rubber=mat(0x202426,.9);
- const body=new THREE.Mesh(new THREE.BoxGeometry(1.9,.65,3.8),paint);body.position.y=.78;g.add(body);
- const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.45,.75,1.65),paint);cabin.position.set(0,1.38,-.2);g.add(cabin);
- const wind=new THREE.Mesh(new THREE.BoxGeometry(1.25,.48,.06),glass);wind.position.set(0,1.4,.64);g.add(wind);
- for(const side of [-1,1])for(const z of [-1.15,1.15]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.28,14),rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(side*.98,.48,z);g.add(wheel)}
- const duck=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8),mat(0xf2c84b));duck.position.set(.32,1.45,-.25);g.add(duck);
- g.userData.playerName=player.name||'Игрок';scene.add(g);return g;
-}
-function updateRemotePlayers(players){
- const active=new Set();
- for(const p of players||[]){if(!p.id||p.id===socket?.id)continue;active.add(p.id);let g=remoteCars.get(p.id);
-  if(!g){g=makeRemoteCar(p);remoteCars.set(p.id,g)}
-  g.visible=p.world===world;g.position.set(Number(p.x)||0,Number(p.y)||0,Number(p.z)||0);g.rotation.y=Number(p.rotation)||0;
- }
- for(const [id,g] of remoteCars){if(!active.has(id)){scene.remove(g);dispose(g);remoteCars.delete(id)}}
-}
-function connectMultiplayer(){
- if(socket){if(socket.connected)socket.emit('rooms:request');return}
- setMultiStatus('Подключаемся к серверу…');
- socket=io(MULTIPLAYER_SERVER,{transports:['websocket','polling'],reconnection:true,timeout:12000});
- socket.on('connect',()=>{setMultiStatus('Сервер подключён. Можно создать комнату или выбрать существующую.');socket.emit('rooms:request')});
- socket.on('connect_error',()=>setMultiStatus('Сервер пока недоступен. Возможно, его ещё нужно запустить.'));
- socket.on('disconnect',()=>{setMultiStatus('Соединение потеряно. Переподключаемся…');multiplayerRoom=null;updateRemotePlayers([])});
- socket.on('rooms:list',rooms=>{
-  const list=$('roomList');list.innerHTML='';
-  if(!rooms||!rooms.length){const p=document.createElement('p');p.textContent='Пока нет открытых комнат. Создай первую!';list.appendChild(p);return}
-  for(const room of rooms){const b=document.createElement('button');b.innerHTML='';const label=document.createElement('span');label.textContent='🚗 '+room.name;const count=document.createElement('span');count.textContent='Игроков: '+room.count;b.append(label,count);b.onclick=()=>socket.emit('room:join',{name:room.name,playerName:$('playerName').value});list.appendChild(b)}
- });
- socket.on('room:joined',data=>{multiplayerRoom=data.name;setMultiStatus('Ты в комнате «'+data.name+'». Другие машинки появятся рядом.')});
- socket.on('room:players',updateRemotePlayers);
- socket.on('player:update',p=>{const current=remoteCars.get(p.id);const list=[...remoteCars.entries()].map(([id,g])=>({id,x:g.position.x,y:g.position.y,z:g.position.z,rotation:g.rotation.y,color:'red',world:world}));const old=list.find(x=>x.id===p.id);if(old)Object.assign(old,p);else list.push(p);updateRemotePlayers(list)});
- socket.on('room:error',setMultiStatus);
-}
-function openMulti(){ $('multiPanel').style.display='grid';connectMultiplayer()}
-const petNames=['🐶 Пёсик','🐱 Котик','🐰 Кролик','🦊 Лисёнок','🐼 Панда','🐻 Медвежонок','🐷 Поросёнок','🐑 Овечка','🐢 Черепашка','🐥 Утёнок'];
-function choosePet(i){petIndex=i;if(petCompanion){scene.remove(petCompanion);dispose(petCompanion)}petCompanion=makePet(0,0,i);scene.add(petCompanion);document.querySelectorAll('#petChoices button').forEach((b,n)=>b.classList.toggle('selected',n===i));}
-petNames.forEach((name,i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>choosePet(i);$('petChoices').appendChild(b)});
-$('pets').onclick=()=>{$('petsPanel').style.display='grid';if(!petCompanion)choosePet(petIndex)};
-$('closePets').onclick=()=>{$('petsPanel').style.display='none'};
-$('multiplayer').onclick=openMulti;
-$('closeMulti').onclick=()=>{$('multiPanel').style.display='none'};
-$('createRoom').onclick=()=>{const name=$('roomName').value.trim();if(!name){setMultiStatus('Сначала введи название комнаты.');return}if(!socket?.connected){setMultiStatus('Нет соединения с сервером.');return}socket.emit('room:create',{name,playerName:$('playerName').value})};
-$('refreshRooms').onclick=()=>{if(socket?.connected)socket.emit('rooms:request');else connectMultiplayer()};
-$('leaveRoom').onclick=()=>{if(socket?.connected)socket.emit('room:leave');multiplayerRoom=null;updateRemotePlayers([]);setMultiStatus('Ты вышел из комнаты.')};
-
-function show(){ $('overlay').style.display='grid'}function hide(){ $('overlay').style.display='none';started=true}
-$('begin').onclick=()=>hide();$('places').onclick=()=>show();$('cars').onclick=()=>show();$('center').onclick=()=>{if(car){camera.position.set(car.position.x,car.position.y+10,car.position.z-18);cameraLook.set(car.position.x,1.5,car.position.z+6);camera.lookAt(cameraLook)}};
-document.querySelectorAll('[data-world]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-world]').forEach(x=>x.classList.toggle('selected',x===b));makeWorld(b.dataset.world)});
-document.querySelectorAll('[data-car]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-car]').forEach(x=>x.classList.toggle('selected',x===b));carColor=b.dataset.car;if(car){scene.remove(car);dispose(car)}makeCar()});
-addEventListener('resize',()=>{if(renderer){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}});
-init();
+function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);if(started)update(dt);renderer.render(scene,camera)}
+function key(e,v){const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(k==='w'||k==='arrowup')move.z=v?-1:0;if(k==='s'||k==='arrowdown')move.z=v?1:0;if(k==='a'||k==='arrowleft')move.x=v?-1:0;if(k==='d'||k==='arrowright')move.x=v?1:0;if(v&&k==='e')interact()}
+window.addEventListener('keydown',e=>key(e,true));window.addEventListener('keyup',e=>key(e,false));
+for(const [id,x,z] of [['up',0,-1],['down',0,1],['left',-1,0],['right',1,0]]){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();move={x,z};b.setPointerCapture(e.pointerId)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{if(move.x===x&&move.z===z)move={x:0,z:0}})}
+$('interact').addEventListener('click',interact);$('home').addEventListener('click',()=>{if(!granny)return;granny.position.set(-5,0,-1);granny.rotation.y=Math.PI;setTask('🏡 Ты вернулась к своему уютному домику. Нажми «Действие», чтобы открыть дверь.')});
+$('start').addEventListener('click',()=>{$('overlay').style.display='none';started=true;setTask('🌷 Подойди к цветам и нажми «Действие», чтобы полить их.');});
+window.addEventListener('resize',()=>{if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+setup();loop();
 </script></body></html>

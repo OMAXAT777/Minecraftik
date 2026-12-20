@@ -79,6 +79,30 @@ function makeGarden(){
  for(let z=-12;z<=13;z+=1.3){for(const x of [-13,13])box(scene,x,.55,z,.12,1.1,.12,M.cream)}
  box(scene,-13,.75,.5,.12,.12,25,M.cream);box(scene,13,.75,.5,.12,.12,25,M.cream);
 }
+function makeGardenDecor(){
+ const soil=mat(0x795b43),border=mat(0x9b704d),stone=mat(0xd8c9a8),metal=mat(0x536d58);
+ for(const z of [4,7]){
+  box(scene,-.25,-.005,z,20.2,.09,2.25,soil);
+  for(const zz of [z-1.12,z+1.12])box(scene,-.25,.12,zz,20.5,.24,.16,border);
+  for(const x of [-10.4,9.9])box(scene,x,.12,z,.16,.24,2.35,border);
+ }
+ // Garden bench
+ box(scene,-8,.65,-1.2,2,.16,.65,border);
+ for(const x of [-8.75,-7.25])box(scene,x,.34,-1.2,.13,.65,.13,border);
+ box(scene,-8,1.08,-1.5,2,.72,.13,border);
+ // Birdbath and small stone lantern
+ const bowl=new THREE.Mesh(new THREE.CylinderGeometry(.48,.32,.16,16),stone);bowl.position.set(8,.72,-1.5);scene.add(bowl);
+ const stem=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,.7,10),stone);stem.position.set(8,.34,-1.5);scene.add(stem);
+ const water=new THREE.Mesh(new THREE.CircleGeometry(.39,20),M.glass);water.rotation.x=-Math.PI/2;water.position.set(8,.81,-1.5);scene.add(water);
+ box(scene,10,.65,2,.32,1.3,.32,metal);box(scene,10,1.34,2,.58,.12,.58,border);
+ sphere(scene,10,1.48,2,.17,mat(0xffd88b));
+ // Rounded shrubs soften the fence line
+ for(const [x,z] of [[-11,8],[-11,-2],[11,8],[11,-2],[-7,11],[7,11]]){
+  sphere(scene,x,.42,z,.62,M.leaf,1.3,.8,1);
+  sphere(scene,x-.32,.35,z+.12,.38,M.leaf);
+  sphere(scene,x+.32,.35,z-.12,.4,M.leaf);
+ }
+}
 function makeCat(){const g=new THREE.Group();g.position.set(-1.7,0,-3.2);scene.add(g);sphere(g,0,.38,0,.43,mat(0xd18d4f),1.25,.78,.85);sphere(g,0,.75,.22,.3,mat(0xd18d4f),1,.95,.9);for(const x of [-.2,.2]){const ear=new THREE.Mesh(new THREE.ConeGeometry(.12,.28,8),mat(0xd18d4f));ear.position.set(x,.99,.18);g.add(ear);sphere(g,x*.65,.77,.48,.035,mat(0x30271f));}const tail=new THREE.Mesh(new THREE.TorusGeometry(.3,.065,8,16,Math.PI*1.3),mat(0xd18d4f));tail.position.set(0,.52,-.43);tail.rotation.x=Math.PI/2;g.add(tail);cat=g}
 function makeInteriorHint(){const rug=box(scene,-5,.015,-8,3.8,.04,2.8,mat(0xb96e62));rug.position.y=.02;const table=box(scene,-5,1.05,-7.2,1.7,.16,1.1,M.wood);for(const x of [-.7,.7])for(const z of [-.4,.4])box(scene,-5+x,.52,-7.2+z,.12,1,.12,M.wood);sphere(scene,-5,1.23,-7.2,.16,mat(0xd9a85d));}
 function setup(){
@@ -87,7 +111,7 @@ function setup(){
  camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,180);
  scene.add(new THREE.HemisphereLight(0xfff4dc,0x59744a,2));
  const sun=new THREE.DirectionalLight(0xffe6bf,2.1);sun.position.set(-15,25,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
- makeGarden();makeHouse();makeInteriorHint();makeCat();makeGranny();
+ makeGarden();makeGardenDecor();makeHouse();makeInteriorHint();makeCat();makeGranny();
  // clouds and distant soft hills
  for(let i=0;i<7;i++){const hill=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),mat(0x8eae77));hill.position.set((i-3)*18,-2,-32-Math.random()*12);hill.scale.set(12,5,8);scene.add(hill)}
  camera.position.set(0,5,12);camera.lookAt(granny.position);

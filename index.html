@@ -4,7 +4,7 @@
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#d7c99e;color:#554633;font-family:Georgia,serif}#game{width:100vw;height:100vh;display:block}
 .panel{background:#fffaf0f2;border:1px solid #c9b99b;border-radius:20px;box-shadow:0 8px 28px #435a3425}
 #top{position:fixed;left:18px;top:16px;padding:15px 22px;display:flex;align-items:center;gap:22px}#top strong{font-size:28px;color:#687b43}#top span{font:700 20px system-ui;color:#756b58}
-#side{position:fixed;left:18px;bottom:94px;width:min(390px,calc(100vw - 36px));padding:18px;display:grid;gap:12px}h3{font-size:23px;margin:0;color:#687b43}.hint{font:18px/1.55 system-ui;color:#73766f}
+#side{position:fixed;left:18px;bottom:94px;width:min(390px,calc(100vw - 36px));padding:18px;display:grid;gap:12px;max-height:calc(100vh - 130px);overflow:auto}h3{font-size:23px;margin:0;color:#687b43}.hint{font:18px/1.55 system-ui;color:#73766f}
 button{font:700 18px system-ui;cursor:pointer;border:0;border-radius:18px;padding:17px;background:#f4dfaa;color:#665333;box-shadow:0 3px 0 #d6bd80}button.primary{background:#78934f;color:white;box-shadow:0 3px 0 #526d35}button:active{transform:translateY(2px);box-shadow:none}
 #bottom{position:fixed;bottom:16px;right:18px;display:flex;gap:12px;padding:12px}
 #toast{position:fixed;top:105px;left:50%;transform:translateX(-50%);padding:16px 25px;opacity:0;transition:opacity .45s;font:700 19px system-ui;pointer-events:none}
@@ -98,7 +98,7 @@ function draw(){
 }
 function toast(s){$('toast').textContent=s;$('toast').style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.opacity=0,1900)}
 function update(){ $('coins').textContent=coins;$('harvest').textContent=harvest }
-function save(){try{localStorage.setItem('quietGardenSave',JSON.stringify({grid,coins,harvest}));toast('Сад сохранён 🌷')}catch(e){toast('Не удалось сохранить в этом браузере')}}
+function save(){try{localStorage.setItem('quietGardenSave',JSON.stringify({grid,coins,harvest,bouquets}));toast('Сад сохранён 🌷')}catch(e){toast('Не удалось сохранить в этом браузере')}}
 function load(){try{
  const d=JSON.parse(localStorage.getItem('quietGardenSave'));
  if(d){
@@ -111,7 +111,7 @@ function load(){try{
     else if(old?.type==='decor'&&old.emoji==='🐈')grid[y][x]={type:'cat'};
    }
   }
-  coins=d.coins??20;harvest=d.harvest??0;
+  coins=d.coins??20;harvest=d.harvest??0;bouquets=d.bouquets??0;
  }
 }catch(e){}}
 function clickCell(x,y){if(x<0||y<0||x>=W||y>=H)return;const t=grid[y][x];if(t?.type==='cat'){toast('Мур-мур! Котик рад вас видеть 🐾');return}

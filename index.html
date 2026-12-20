@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Minecraftik — Block World</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,Arial,sans-serif}*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#83c9ed;color:#fff}canvas{display:block}#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 4px #17202a}#top{position:absolute;top:18px;left:18px;background:#101820a8;padding:12px 16px;border:1px solid #ffffff35;border-radius:12px;backdrop-filter:blur(8px)}#top b{font-size:19px;letter-spacing:.5px}#top small{display:block;color:#d9e8ef;margin-top:3px}#stats{position:absolute;top:18px;right:18px;background:#101820a8;padding:10px 14px;border-radius:12px;text-align:right;font-size:13px}#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:25px;font-weight:300;color:white}#bar{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:7px;background:#101820a8;border:1px solid #ffffff55;border-radius:12px}.slot{width:54px;height:54px;border:2px solid #ffffff55;border-radius:7px;background:#25323bbd;display:grid;place-items:center;position:relative;font-size:25px}.slot.active{border:3px solid #fff;background:#ffffff35;transform:translateY(-5px)}.slot span{position:absolute;bottom:1px;right:4px;font-size:10px;color:#ddd}.slot em{position:absolute;top:0;left:4px;font-size:9px;font-style:normal;color:#fff}#help{position:absolute;bottom:100px;left:50%;transform:translateX(-50%);background:#101820a8;padding:9px 14px;border-radius:9px;font-size:12px;color:#eaf3f7;white-space:nowrap}#overlay{position:fixed;inset:0;background:linear-gradient(#0b1c2a99,#0b1c2acc);display:grid;place-items:center;text-align:center;padding:24px}#panel{max-width:510px;background:#17232beF;border:1px solid #ffffff38;border-radius:20px;padding:30px;box-shadow:0 25px 80px #0008}h1{font-size:clamp(34px,7vw,58px);margin:0 0 8px;letter-spacing:-2px}#panel p{color:#d2e0e8;line-height:1.55}.btn{pointer-events:auto;border:0;border-radius:10px;padding:14px 24px;background:#65b94d;color:#10200c;font-weight:800;font-size:16px;cursor:pointer}.btn:hover{background:#80d566}.note{font-size:12px!important;color:#a9bdc9!important}#toast{position:absolute;top:88px;left:50%;transform:translateX(-50%);background:#111c;color:white;padding:8px 13px;border-radius:8px;opacity:0;transition:opacity .2s}
+@media(max-width:600px){.slot{width:40px;height:44px;font-size:20px}#help{font-size:10px;bottom:88px}#top{top:10px;left:10px}#stats{top:10px;right:10px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="hud">
+ <div id="top"><b>▦ MINECRAFTIK</b><small>BLOCK WORLD · creative sandbox</small></div>
+ <div id="stats">Блоков: <b id="count">0</b><br>Координаты: <b id="coords">0, 0, 0</b></div>
+ <div id="cross">+</div><div id="bar"></div>
+ <div id="help">WASD — движение · Мышь — обзор · Space — прыжок · ЛКМ — сломать · ПКМ — поставить · 1–6 — блок</div>
+ <div id="toast"></div>
+</div>
+<div id="overlay"><div id="panel"><h1> MINECRAFTIK </h1><p>Исследуй небольшой блочный мир, добывай ресурсы и строй всё, что захочешь.</p><button class="btn" id="start">ИГРАТЬ</button><p class="note">Для полного управления используй клавиатуру и мышь. Нажми Esc, чтобы освободить курсор.</p></div></div>
+<script type="module">
+import * as THREE from 'three';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x86c9ed);scene.fog=new THREE.Fog(0x86c9ed,22,58);
+const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,100);camera.rotation.order='YXZ';
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdaf3ff,0x64734b,2));
+const sun=new THREE.DirectionalLight(0xfff2d4,2.1);sun.position.set(-15,25,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-28;sun.shadow.camera.right=28;sun.shadow.camera.top=28;sun.shadow.camera.bottom=-28;scene.add(sun);
+const mats={grass:new THREE.MeshLambertMaterial({color:0x65ad45}),dirt:new THREE.MeshLambertMaterial({color:0x8a5a36}),stone:new THREE.MeshLambertMaterial({color:0x858b91}),wood:new THREE.MeshLambertMaterial({color:0x9a683b}),sand:new THREE.MeshLambertMaterial({color:0xd9c27b}),leaves:new THREE.MeshLambertMaterial({color:0x3e873d}),brick:new THREE.MeshLambertMaterial({color:0xa94e3d})};
+const icons={grass:'🟩',dirt:'🟫',stone:'⬜',wood:'🪵',sand:'🟨',leaves:'🌿',brick:'🟥'};
+const types=['grass','dirt','stone','wood','sand','brick'];let selected=0;const blocks=new Map(),meshes=[];const geo=new THREE.BoxGeometry(1,1,1);
+const key=(x,y,z)=>x+','+y+','+z;
+function addBlock(x,y,z,type,save=true){const k=key(x,y,z);if(blocks.has(k))return;const m=new THREE.Mesh(geo,mats[type]||mats.grass);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;m.userData={x,y,z,type};scene.add(m);blocks.set(k,m);meshes.push(m);if(save)updateCount()}
+function removeBlock(m){const {x,y,z}=m.userData;if(y<0)return;scene.remove(m);blocks.delete(key(x,y,z));const i=meshes.indexOf(m);if(i>=0)meshes.splice(i,1);updateCount()}
+function updateCount(){document.querySelector('#count').textContent=blocks.size}
+let seed=17;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+const heights=[];for(let x=-15;x<=15;x++){heights[x+15]=[];for(let z=-15;z<=15;z++){const h=Math.floor(1+Math.sin(x*.31)*1.1+Math.cos(z*.27)*.9+rand()*.65);heights[x+15][z+15]=h;for(let y=-2;y<=h;y++)addBlock(x,y,z,y===h?'grass':y>=h-2?'dirt':'stone',false)}}
+function tree(x,y,z){for(let i=1;i<=4;i++)addBlock(x,y+i,z,'wood',false);for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)for(let dy=2;dy<=5;dy++)if(Math.abs(dx)+Math.abs(dz)+(dy===5?1:0)<5&&rand()>.12)addBlock(x+dx,y+dy,z+dz,'leaves',false)}
+for(let i=0;i<17;i++){const x=Math.floor(rand()*25-12),z=Math.floor(rand()*25-12);if(Math.abs(x)<4&&Math.abs(z)<4)continue;tree(x,heights[x+15]?.[z+15]||1,z)}
+for(let i=0;i<24;i++){const x=Math.floor(rand()*27-13),z=Math.floor(rand()*27-13),y=heights[x+15]?.[z+15]||1;if(rand()>.5)addBlock(x,y+1,z,'stone',false)}
+updateCount();
+const player={pos:new THREE.Vector3(0,7,8),vel:new THREE.Vector3(),yaw:0,pitch:0,onGround:false};const keys={};const ray=new THREE.Raycaster();ray.far=7;
+function eye(){camera.position.copy(player.pos);camera.position.y+=.55;camera.rotation.set(player.pitch,player.yaw,0)}
+eye();
+const overlay=document.querySelector('#overlay');let locked=false;
+document.querySelector('#start').onclick=()=>renderer.domElement.requestPointerLock();
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;overlay.style.display=locked?'none':'grid';if(!locked)document.querySelector('#panel').innerHTML='<h1>ПАУЗА</h1><p>Нажми кнопку, чтобы продолжить игру.</p><button class="btn" id="resume">ПРОДОЛЖИТЬ</button>';const b=document.querySelector('#resume');if(b)b.onclick=()=>renderer.domElement.requestPointerLock()});
+document.addEventListener('mousemove',e=>{if(!locked)return;player.yaw-=e.movementX*.0022;player.pitch-=e.movementY*.0022;player.pitch=Math.max(-1.5,Math.min(1.5,player.pitch));});
+document.addEventListener('keydown',e=>{keys[e.code]=true;if(/^Digit[1-6]$/.test(e.code)){selected=Number(e.code.slice(5))-1;drawBar()}if(e.code==='Space')e.preventDefault()});
+document.addEventListener('keyup',e=>keys[e.code]=false);
+const bar=document.querySelector('#bar');function drawBar(){bar.innerHTML=types.map((t,i)=>'<div class="slot '+(i===selected?'active':'')+'"><em>'+(i+1)+'</em>'+icons[t]+'</div>').join('')}drawBar();
+function target(){ray.setFromCamera(new THREE.Vector2(0,0),camera);return ray.intersectObjects(meshes,false)[0]}
+let toastTimer;function toast(s){const el=document.querySelector('#toast');el.textContent=s;el.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.opacity=0,1200)}
+renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
+renderer.domElement.addEventListener('mousedown',e=>{if(!locked)return;const hit=target();if(!hit)return;const m=hit.object;if(e.button===0){removeBlock(m)}else if(e.button===2){const n=hit.face.normal.clone();const p=m.position.clone().add(n);if(p.distanceTo(player.pos)<1.5)return;addBlock(Math.round(p.x),Math.round(p.y),Math.round(p.z),types[selected]);}});
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(locked){const forward=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw));const right=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));const move=new THREE.Vector3();if(keys.KeyW)move.add(forward);if(keys.KeyS)move.sub(forward);if(keys.KeyD)move.add(right);if(keys.KeyA)move.sub(right);if(move.lengthSq())move.normalize().multiplyScalar(7*dt);player.pos.add(move);if(keys.Space&&player.onGround){player.vel.y=8;player.onGround=false}player.vel.y-=20*dt;player.pos.y+=player.vel.y*dt;const ground=groundAt(player.pos.x,player.pos.z)+1.85;if(player.pos.y<ground){player.pos.y=ground;player.vel.y=0;player.onGround=true}player.pos.x=Math.max(-18,Math.min(18,player.pos.x));player.pos.z=Math.max(-18,Math.min(18,player.pos.z));eye();document.querySelector('#coords').textContent=[player.pos.x,player.pos.y,player.pos.z].map(v=>Math.floor(v)).join(', ')}renderer.render(scene,camera)}
+function groundAt(x,z){let top=-2;for(let y=8;y>=-2;y--){if(blocks.has(key(Math.round(x),y,Math.round(z)))){top=y;break}}return top}
+const clock=new THREE.Clock();animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>

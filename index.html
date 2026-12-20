@@ -30,12 +30,13 @@ function makeGranny(){
  const torso=new THREE.Mesh(new THREE.CylinderGeometry(.34,.55,.95,16),M.dress);torso.position.y=1.35;torso.castShadow=true;g.add(torso);
  const apron=box(g,0,1.32,.32,.52,.62,.045,mat(0xe8d8b8));
  const neck=new THREE.Mesh(new THREE.CylinderGeometry(.12,.13,.18,12),M.skin);neck.position.y=1.9;g.add(neck);
- sphere(g,0,2.18,0,.39,M.skin,1,.98,.9);
+ const head=new THREE.Group();head.position.y=1.9;g.add(head);
+ sphere(head,0,.28,0,.39,M.skin,1,.98,.9);
  // Soft grey hair, bun and simple friendly face
- sphere(g,0,2.42,-.07,.39,M.hair,1,.7,.95);sphere(g,0,2.25,-.34,.16,M.hair,1,.9,.8);
- sphere(g,-.15,2.2,.34,.045,mat(0x443d36));sphere(g,.15,2.2,.34,.045,mat(0x443d36));
- sphere(g,0,2.08,.38,.055,mat(0xc98e78),.8,1,.7);
- const smile=new THREE.Mesh(new THREE.TorusGeometry(.09,.012,6,16,Math.PI),mat(0x985e55));smile.position.set(0,2.01,.36);smile.rotation.z=Math.PI;g.add(smile);
+ sphere(head,0,.52,-.07,.39,M.hair,1,.7,.95);sphere(head,0,.35,-.34,.16,M.hair,1,.9,.8);
+ const eyes=[];for(const x of [-.15,.15]){const eye=sphere(head,x,.30,.34,.045,mat(0x443d36));eyes.push(eye);}
+ sphere(head,0,.18,.38,.055,mat(0xc98e78),.8,1,.7);
+ const smile=new THREE.Mesh(new THREE.TorusGeometry(.09,.012,6,16,Math.PI),mat(0x985e55));smile.position.set(0,.11,.36);smile.rotation.z=Math.PI;head.add(smile);
  const arms=[],legs=[];
  for(const side of [-1,1]){
   const arm=new THREE.Group();arm.position.set(side*.39,1.68,0);g.add(arm);
@@ -45,7 +46,7 @@ function makeGranny(){
   const shin=new THREE.Mesh(new THREE.CylinderGeometry(.105,.11,.52,10),mat(0x776b5a));shin.position.y=-.25;leg.add(shin);
   const shoe=box(leg,0,-.52,.1,.22,.14,.34,M.shoe);legs.push(leg);
  }
- g.userData={arms,legs,torso};return g;
+ g.userData={arms,legs,torso,head,eyes};return g;
 }
 function makeHouse(){
  const h=new THREE.Group();h.position.set(-5,0,-8);scene.add(h);
@@ -135,17 +136,44 @@ function update(dt){
  actionCooldown=Math.max(0,actionCooldown-dt);
  door.rotation.y=THREE.MathUtils.damp(door.rotation.y,doorTarget,5,dt);
  catTime+=dt;if(cat){cat.position.y=.035+Math.sin(catTime*3)*.035;cat.rotation.y=Math.sin(catTime*.8)*.12;}
- if(actionAnim){actionAnim.time+=dt;const t=Math.min(1,actionAnim.time/actionAnim.duration),wave=Math.sin(t*Math.PI);const u=granny.userData;let a=0,b=0,lean=0;
- if(actionAnim.type==='pick'){a=-1.05*wave;lean=-.18*wave;}
- if(actionAnim.type==='water'){a=-1.25*wave;b=-.75*wave;lean=-.08*wave;}
- if(actionAnim.type==='pet'){a=-1.4*wave;lean=-.12*wave;}
- if(actionAnim.type==='door'){a=-.55*wave;lean=-.04*wave;}
- if(actionAnim.type==='tea'){a=-.9*wave;b=-.9*Math.sin(t*Math.PI*2);lean=-.05*wave;}
- u.arms[0].rotation.x=THREE.MathUtils.damp(u.arms[0].rotation.x,a,16,dt);u.arms[1].rotation.x=THREE.MathUtils.damp(u.arms[1].rotation.x,b,16,dt);
- u.torso.rotation.x=lean;u.torso.position.y=1.35+Math.abs(wave)*.025;
- if(t>=1){u.torso.rotation.x=0;actionAnim=null;}
+ const u=granny.userData;
+ const moving=Math.abs(move.z)>0||Math.abs(turn)>0;
+ if(moving){walkTime+=dt*9.5;}
+ // Smooth walk cycle, gentle idle breathing and head movement
+ const gait=moving?walkTime:catTime*.8;
+ const stride=moving?1:0;
+ const action=actionAnim;
+ let armL=0,armR=0,lean=0;
+ if(action){
+  action.time+=dt;
+  const t=Math.min(1,action.time/action.duration),wave=Math.sin(t*Math.PI);
+  if(action.type==='pick'){armL=-1.05*wave;lean=-.18*wave;}
+  if(action.type==='water'){armL=-1.25*wave;armR=-.75*wave;lean=-.08*wave;}
+  if(action.type==='pet'){armL=-1.4*wave;lean=-.12*wave;}
+  if(action.type==='door'){armL=-.55*wave;lean=-.04*wave;}
+  if(action.type==='tea'){armL=-.9*wave;armR=-.9*Math.sin(t*Math.PI*2);lean=-.05*wave;}
+  if(t>=1)actionAnim=null;
  }
- granny.rotation.y+=turn*dt*2.6;const dir=new THREE.Vector3(0,0,move.z).applyAxisAngle(new THREE.Vector3(0,1,0),granny.rotation.y);if(dir.lengthSq()>0){dir.normalize();granny.position.addScaledVector(dir,dt*3.3);walkTime+=dt*9;const u=granny.userData;u.legs.forEach((l,i)=>{l.rotation.x=Math.sin(walkTime+i*Math.PI)*.65});u.arms.forEach((a,i)=>{a.rotation.x=-Math.sin(walkTime+i*Math.PI)*.48});u.torso.position.y=1.35+Math.abs(Math.sin(walkTime*2))*.035;}else{const u=granny.userData;u.legs.forEach(l=>l.rotation.x=THREE.MathUtils.damp(l.rotation.x,0,9,dt));u.arms.forEach(a=>a.rotation.x=THREE.MathUtils.damp(a.rotation.x,0,9,dt));u.torso.position.y=THREE.MathUtils.damp(u.torso.position.y,1.35,8,dt)}
+ // Arms swing naturally while walking, but action gestures take priority
+ const swing=Math.sin(gait)*.48*stride;
+ u.arms[0].rotation.x=THREE.MathUtils.damp(u.arms[0].rotation.x,armL-swing,13,dt);
+ u.arms[1].rotation.x=THREE.MathUtils.damp(u.arms[1].rotation.x,armR+swing,13,dt);
+ u.legs.forEach((l,i)=>{
+  const phase=gait+i*Math.PI;
+  l.rotation.x=THREE.MathUtils.damp(l.rotation.x,moving?Math.sin(phase)*.72:0,12,dt);
+  l.position.y=.88+(moving?Math.max(0,Math.sin(phase))*.055:0);
+ });
+ u.torso.rotation.x=THREE.MathUtils.damp(u.torso.rotation.x,lean,10,dt);
+ u.torso.rotation.z=THREE.MathUtils.damp(u.torso.rotation.z,moving?Math.sin(gait)*.035:Math.sin(catTime*.7)*.012,7,dt);
+ u.torso.position.y=1.35+(moving?Math.abs(Math.sin(gait*2))*.045:Math.sin(catTime*1.6)*.018);
+ u.head.rotation.x=THREE.MathUtils.damp(u.head.rotation.x,action?lean*.45:Math.sin(catTime*1.1)*.025,7,dt);
+ u.head.rotation.z=THREE.MathUtils.damp(u.head.rotation.z,moving?Math.sin(gait)*.025:Math.sin(catTime*.6)*.018,7,dt);
+ // Occasional soft blink
+ const blink=Math.pow(Math.max(0,Math.cos(catTime*.72)),32);
+ u.eyes.forEach(eye=>eye.scale.y=.045*(1-.82*blink));
+ granny.rotation.y+=turn*dt*2.6;
+ const dir=new THREE.Vector3(0,0,move.z).applyAxisAngle(new THREE.Vector3(0,1,0),granny.rotation.y);
+ if(dir.lengthSq()>0){dir.normalize();granny.position.addScaledVector(dir,dt*3.3);}
  granny.position.x=THREE.MathUtils.clamp(granny.position.x,-11.5,11.5);granny.position.z=THREE.MathUtils.clamp(granny.position.z,-13,11.5);
  const back=new THREE.Vector3(Math.sin(granny.rotation.y),0,Math.cos(granny.rotation.y)).multiplyScalar(-cameraDistance);const target=granny.position.clone().add(new THREE.Vector3(back.x,cameraDistance*.6,back.z));camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(granny.position.x,1.3,granny.position.z);
  $('place').textContent=granny.position.distanceTo(new THREE.Vector3(-5,0,-8))<5?'🏡 Рядом с домом':'🌷 Сад бабушки';

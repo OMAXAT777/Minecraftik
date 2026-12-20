@@ -166,7 +166,7 @@ function update(dt){
  });
  u.upper.rotation.x=THREE.MathUtils.damp(u.upper.rotation.x,lean,10,dt);
  u.torso.rotation.z=THREE.MathUtils.damp(u.torso.rotation.z,moving?Math.sin(gait)*.035:Math.sin(catTime*.7)*.012,7,dt);
- u.torso.position.y=1.35+(moving?Math.abs(Math.sin(gait*2))*.045:Math.sin(catTime*1.6)*.018);
+ u.torso.position.y=.35+(moving?Math.abs(Math.sin(gait*2))*.045:Math.sin(catTime*1.6)*.018);
  u.head.rotation.x=THREE.MathUtils.damp(u.head.rotation.x,action?-.12:Math.sin(catTime*1.1)*.025,7,dt);
  u.head.rotation.z=THREE.MathUtils.damp(u.head.rotation.z,moving?Math.sin(gait)*.025:Math.sin(catTime*.6)*.018,7,dt);
  // Occasional soft blink

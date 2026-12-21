@@ -104,6 +104,16 @@ function makeGarden(){
  for(let z=-12;z<=13;z+=1.3){for(const x of [-13,13])box(scene,x,.55,z,.12,1.1,.12,M.cream)}
  box(scene,-13,.75,.5,.12,.12,25,M.cream);box(scene,13,.75,.5,.12,.12,25,M.cream);
 }
+function makeInteractiveProps(){
+ const mailbox=new THREE.Group();mailbox.position.set(-10,0,-5.8);scene.add(mailbox);
+ box(mailbox,0,.65,0,.72,.95,.62,mat(0x6686a0));box(mailbox,0,1.18,.02,.82,.13,.7,mat(0x9b6254));box(mailbox,0,.82,.33,.32,.08,.035,mat(0x3e5363));box(mailbox,.52,1.28,0,.08,.72,.08,M.wood);box(mailbox,.52,1.67,0,.55,.08,.08,mat(0xd96b62));
+ const chime=new THREE.Group();chime.position.set(11,0,-5.4);scene.add(chime);box(chime,0,2.25,0,.12,2.5,.12,M.wood);box(chime,0,3.48,0,1.1,.12,.12,M.wood);
+ for(let i=0;i<4;i++){const x=-.42+i*.28;const tube=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.9+i%2*.25,10),mat(0xc5b99c));tube.position.set(x,2.75,0);chime.add(tube);}sphere(chime,0,2.05,0,.12,mat(0xd6b36c));
+ const bee=new THREE.Group();bee.position.set(-11,0,3);scene.add(bee);box(bee,0,1.25,0,.85,1.25,.62,mat(0xc58b4d));box(bee,0,1.94,0,1.05,.16,.78,M.roof);for(let y=.95;y<1.65;y+=.28)box(bee,0,y,.33,.22,.07,.035,mat(0x5c4937));sphere(bee,0,.42,0,.16,mat(0xd9c38b));
+ const sundial=new THREE.Group();sundial.position.set(11,0,3);scene.add(sundial);const base=new THREE.Mesh(new THREE.CylinderGeometry(.85,.95,.2,24),mat(0xaaa18b));base.position.y=.12;sundial.add(base);const face=new THREE.Mesh(new THREE.CylinderGeometry(.68,.68,.08,24),mat(0xe0d4b8));face.position.y=.26;sundial.add(face);const pointer=new THREE.Mesh(new THREE.ConeGeometry(.12,.85,8),mat(0x66765a));pointer.position.set(0,.72,0);pointer.rotation.z=-.35;sundial.add(pointer);
+ const rack=new THREE.Group();rack.position.set(-10,0,9.5);scene.add(rack);for(const x of [-.9,.9])box(rack,x,1.05,0,.12,2.1,.12,M.wood);box(rack,0,2.05,0,2.05,.13,.16,M.wood);
+ for(let i=0;i<5;i++){const bundle=new THREE.Group();bundle.position.set(-.7+i*.35,1.55,.1);rack.add(bundle);for(let j=0;j<3;j++){const leaf=sphere(bundle,(j-1)*.08,.12,0,.13,mat(i%2?0x789b55:0x9caa68),.7,1.4,.7);leaf.rotation.z=(j-1)*.3;}}
+}
 function makeGardenDecor(){
  const soil=mat(0x795b43),border=mat(0x9b704d),stone=mat(0xd8c9a8),metal=mat(0x536d58);
  for(const z of [4,7]){
@@ -327,7 +337,7 @@ function setup(){
  camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,180);
  scene.add(new THREE.HemisphereLight(0xfff4dc,0x59744a,2));
  const sun=new THREE.DirectionalLight(0xffe6bf,2.1);sun.position.set(-15,25,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
- makeGarden();makeGardenDecor();makeMoneyBed();makeHerbPatch();makeShopStand();makeHouse();makeInteriorHint();makeCat();makeGranny();
+ makeGarden();makeGardenDecor();makeInteractiveProps();makeMoneyBed();makeHerbPatch();makeShopStand();makeHouse();makeInteriorHint();makeCat();makeGranny();
  // clouds and distant soft hills
  for(let i=0;i<7;i++){const hill=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),mat(0x8eae77));hill.position.set((i-3)*18,-2,-32-Math.random()*12);hill.scale.set(12,5,8);scene.add(hill)}
  camera.position.set(0,5,12);camera.lookAt(granny.position);
@@ -359,6 +369,11 @@ function cropAction(){
 function interact(){
  if(!started||actionCooldown>0)return;actionCooldown=.35;const p=granny.position;const near=(x,z,r=2.3)=>Math.hypot(p.x-x,p.z-z)<r;
  if(near(2,-7.8,2.5)){$('shop').style.display='grid';$('shopMessage').textContent='У тебя '+coins+' монет. Выбери украшение для сада.';return;}
+ if(!inHouse&&near(-10,-5.8,1.8)){playAction('pick');setTask('✉️ В почтовом ящике открытка с добрыми словами: «Пусть сегодня будет тихий и хороший день».');return;}
+ if(!inHouse&&near(11,-5.4,1.9)){playAction('pet');setTask('🎐 Ветер тихо раскачивает колокольчики. Послушай их мелодичный звон.');return;}
+ if(!inHouse&&near(-11,3,1.9)){playAction('pick');setTask('🐝 В домике для пчёл кипит жизнь. Пчёлы помогают цветам и саду.');return;}
+ if(!inHouse&&near(11,3,1.9)){playAction('tea');setTask('🌞 Солнечные часы показывают время по тени. В саду уже '+String(Math.floor(dayMinutes/60)).padStart(2,'0')+':'+String(Math.floor(dayMinutes%60)).padStart(2,'0')+'.');return;}
+ if(!inHouse&&near(-10,9.5,1.9)){playAction('pick');setTask('🌿 На сушилке ароматные пучки мяты и трав. Скоро из них получится душистый чай.');return;}
  if(near(9,-5.6,2.15)){
   if(mintState==='empty'){
    mintState='growing';mintGrowth=0;playAction('water');
